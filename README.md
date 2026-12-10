@@ -118,6 +118,40 @@ The frontend will be available at `http://localhost:3000`.
 | POST | `/api/v1/analyses/{analysis_id}/agents/{agent_key}/run` | Run one agent |
 | POST | `/api/v1/analyses/{analysis_id}/agents/run` | Run all or selected agents |
 | POST | `/api/v1/analyses/{analysis_id}/start` | Start the due diligence workflow |
+| GET | `/api/llm/providers` | LLM provider status (safe, no secrets) |
+| GET | `/api/llm/health` | LLM gateway health/fallback chain |
+| GET | `/api/llm/usage` | LLM usage + analysis usage metrics |
+| GET | `/api/llm/fallback-history` | Recent provider fallback events |
+
+## LLM Gateway
+
+Ventrix uses a central backend LLM gateway (`app/core/llm_gateway.py`) with provider registry (`app/core/provider_registry.py`).
+
+- **Primary:** Google Gemini
+- **Secondary:** NVIDIA Nemotron
+- **Fallback:** Mistral
+
+All agents use the same gateway interface; provider SDKs/keys are never used in agents or frontend.
+
+### Configure
+
+Set keys in `backend/.env` (see `backend/.env.example`):
+
+```env
+GEMINI_API_KEY=...
+NVIDIA_API_KEY=...
+MISTRAL_API_KEY=
+LLM_MOCK_MODE=False
+```
+
+### Run tests
+
+```bash
+cd backend
+.venv\Scripts\python -m pytest tests -q
+```
+
+Unit tests mock provider responses and do not require paid API calls. Live provider connectivity requires real API keys and can be checked manually by setting `LLM_MOCK_MODE=False` and calling the gateway endpoints / running a real analysis.
 | GET | `/api/v1/analyses/{analysis_id}/workflow` | Get the latest workflow status and report |
 | GET | `/api/v1/analyses/{analysis_id}/workflow/agents` | Get per-agent workflow statuses |
 | GET | `/api/v1/analyses/{analysis_id}/workflow/logs` | Get workflow activity logs |
