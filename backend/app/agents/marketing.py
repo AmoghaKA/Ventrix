@@ -201,6 +201,43 @@ class MarketingAgent(EvidenceAgent):
                     "retrieved market evidence."
                 )
 
+
+            profiles = self._build_competitor_profiles(
+                competitors,
+                evidence,
+            )
+
+            profile_lines = []
+
+            for profile in profiles:
+                profile_lines.append(f"\n{profile['name']}")
+
+                for field in (
+                    "Products and services",
+                    "Target customers",
+                    "Pricing information",
+                    "Market positioning",
+                    "Competitive advantages",
+                ):
+                    profile_lines.append(
+                        f"{field}: {profile[field]}"
+                    )
+
+                for source in profile["evidence"]:
+                    profile_lines.append(
+                        f"Source: {source.get('source_title') or 'Untitled'} "
+                        f"(Evidence ID: {source.get('evidence_id')}, "
+                        f"URL: {source.get('source_url')})"
+                    )
+
+            output.detailed_explanations["Competitor profiles"] = (
+                "\n".join(profile_lines)
+                if profile_lines
+                else "No competitor profiles could be created from "
+                     "the retrieved market evidence."
+            )
+
+
         except Exception as exc:
             self.logger.warning(
                 "Competitor classification could not be added: %s",
@@ -616,3 +653,119 @@ class MarketingAgent(EvidenceAgent):
                             }
 
         return list(competitors.values())
+
+
+    def _build_competitor_profiles(
+        self,
+        competitors: Sequence[Dict],
+        evidence: Sequence,
+    ) -> List[Dict]:
+        """Build conservative, evidence-backed profiles for named competitors."""
+
+        missing = "Not available in retrieved evidence."
+
+        field_patterns = {
+            "Products and services": (
+                r"\b(?:offers?|provides?|sells?|develops?|builds?|produces?)\b",
+            ),
+            "Target customers": (
+                r"\b(?:serves?|targets?|caters? to|designed for)\b",
+            ),
+            "Pricing information": (
+                r"\b(?:pricing|priced|costs?|subscription|per month|"
+                r"per year|free tier|premium plan|₹|rs\.?|inr|\$)\b",
+            ),
+            "Market positioning": (
+                r"\b(?:premium|affordable|low-cost|budget|enterprise-focused|"
+                r"market leader|positioned as|positioned itself|"
+                r"specializes in|specialises in)\b",
+            ),
+            "Competitive advantages": (
+                r"\b(?:competitive advantage|key advantage|differentiator|"
+                r"differentiates|unique feature|known for|strengths include|"
+                r"stands out for)\b",
+            ),
+        }
+
+        profiles = []
+
+        for competitor in competitors:
+            name = str(competitor.get("name", "")).strip()
+
+            if not name:
+                continue
+
+            profile = {
+                "name": name,
+                "Products and services": missing,
+                "Target customers": missing,
+                "Pricing information": missing,
+                "Market positioning": missing,
+                "Competitive advantages": missing,
+                "evidence": [],
+            }
+
+            seen_sentences = set()
+            matched_sources = {}
+
+            for item in evidence:
+                source_text = self._evidence_text(item)
+
+                sentences = [
+                    sentence.strip()
+                    for sentence in re.split(
+                        r"(?<=[.!?])\s+|\n+",
+                        source_text,
+                    )
+                    if sentence.strip()
+                ]
+
+                for sentence in sentences:
+                    if not re.search(
+                        r"(?<!\w)" + re.escape(name) + r"(?!\w)",
+                        sentence,
+                        re.IGNORECASE,
+                    ):
+                        continue
+
+                    sentence_key = sentence.casefold()
+
+                    if sentence_key in seen_sentences:
+                        continue
+
+                    seen_sentences.add(sentence_key)
+
+                    for field, patterns in field_patterns.items():
+                        if profile[field] != missing:
+                            continue
+
+                        if any(
+                            re.search(pattern, sentence, re.IGNORECASE)
+                            for pattern in patterns
+                        ):
+                            profile[field] = sentence
+
+                    evidence_id = self._evidence_value(item, "id")
+
+                    source_key = str(evidence_id or self._evidence_value(
+                        item, "source_url", ""
+                    ))
+
+                    if source_key and source_key not in matched_sources:
+                        matched_sources[source_key] = {
+                            "evidence_id": evidence_id,
+                            "source_title": self._evidence_value(
+                                item, "source_title"
+                            ),
+                            "source_url": self._evidence_value(
+                                item, "source_url"
+                            ),
+                        }
+
+            profile["evidence"] = list(matched_sources.values())
+            profiles.append(profile)
+
+        return profiles
+
+
+    
