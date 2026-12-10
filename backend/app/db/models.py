@@ -5,6 +5,7 @@ from sqlalchemy import (
     JSON,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -325,3 +326,22 @@ class Profile(Base):
     security = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     updated_at = Column(DateTime, nullable=True)
+
+
+class LLMUsageRecord(Base):
+    """Persisted LLM request usage record (no prompts/keys stored)."""
+
+    __tablename__ = "llm_usage_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    request_id = Column(String(64), nullable=False, index=True)
+    provider = Column(String(64), nullable=False, index=True)
+    model = Column(String(128), nullable=False, default="")
+    success = Column(Integer, nullable=False, default=0)  # 1/0 for SQLite portability
+    latency_seconds = Column(Float, nullable=False, default=0.0)
+    prompt_tokens = Column(Integer, nullable=True)
+    completion_tokens = Column(Integer, nullable=True)
+    total_tokens = Column(Integer, nullable=True)
+    fallback_used = Column(Integer, nullable=False, default=0)
+    meta = Column(JSON, nullable=False, default=dict)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

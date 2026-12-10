@@ -14,6 +14,7 @@ from app.schemas import HealthCheck
 from app.api import api_router
 from app.api.usage import router as usage_router
 from app.api.frontend_compat import router as frontend_router
+from app.api.llm import router as llm_router
 
 
 setup_logging()
@@ -44,6 +45,8 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(usage_router, prefix="/api")
 app.include_router(usage_router, prefix="/api/v1")
+app.include_router(llm_router, prefix="/api")
+app.include_router(llm_router, prefix="/api/v1")
 app.include_router(frontend_router, prefix="/api")
 app.include_router(frontend_router, prefix="/api/v1")
 
