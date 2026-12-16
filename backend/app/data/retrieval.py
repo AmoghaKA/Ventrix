@@ -759,7 +759,8 @@ def _same_site_or_sec(source_host: str, target_host: str, link_text: str, url: s
     hint = f"{link_text} {url}".lower()
     if (target == "sec.gov" or target.endswith(".sec.gov")) and _is_document_link(hint):
         return True
-    return target == "aka.ms" and "microsoft.com" in source and _is_document_link(hint)
+    is_microsoft_host = source == "microsoft.com" or source.endswith(".microsoft.com")
+    return target == "aka.ms" and is_microsoft_host and _is_document_link(hint)
 
 
 def _registrable_domain(hostname: str) -> str:

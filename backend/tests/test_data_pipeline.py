@@ -182,6 +182,28 @@ class RetrievalTests(DatabaseTestCase):
 
         request.assert_called_once()
 
+    def test_aka_ms_document_requires_microsoft_host_boundary(self):
+        from app.data.retrieval import _same_site_or_sec
+
+        self.assertTrue(
+            _same_site_or_sec(
+                "reports.microsoft.com",
+                "aka.ms",
+                "annual report",
+                "https://aka.ms/report",
+            )
+        )
+        for source_host in ("notmicrosoft.com", "microsoft.com.attacker.example"):
+            with self.subTest(source_host=source_host):
+                self.assertFalse(
+                    _same_site_or_sec(
+                        source_host,
+                        "aka.ms",
+                        "annual report",
+                        "https://aka.ms/report",
+                    )
+                )
+
     def test_dns_failure_fails_closed(self):
         with patch(
             "app.data.retrieval.socket.getaddrinfo",
