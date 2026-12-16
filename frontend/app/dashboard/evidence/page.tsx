@@ -82,9 +82,19 @@ export default function EvidenceExplorerPage() {
               <div className="mt-3">
                 <p className="text-xs font-semibold text-text-primary">Associated findings</p>
                 <ul className="mt-1 list-disc pl-5 text-xs text-text-secondary">
-                  {item.findings.map((finding, index) => (
-                    <li key={index}>{String(finding.dimension ?? finding.summary ?? "Finding")}</li>
-                  ))}
+                  {item.findings.map((finding, index) => {
+                    const text =
+                      finding.dimension ??
+                      finding.summary ??
+                      finding.value ??
+                      finding.excerpt ??
+                      "Finding";
+                    const type = finding.type ? String(finding.type) : "";
+                    const label = type && !finding.dimension && !finding.summary
+                      ? `${type}: ${String(text)}`
+                      : String(text);
+                    return <li key={index}>{label}</li>;
+                  })}
                 </ul>
               </div>
             )}
