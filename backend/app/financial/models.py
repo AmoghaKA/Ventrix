@@ -11,11 +11,15 @@ class FinancialMetricKey(str, Enum):
     COST_OF_REVENUE = "cost_of_revenue"
     GROSS_PROFIT = "gross_profit"
     OPERATING_EXPENSES = "operating_expenses"
+    RESEARCH_AND_DEVELOPMENT_EXPENSES = "research_and_development_expenses"
+    SALES_AND_MARKETING_EXPENSES = "sales_and_marketing_expenses"
+    GENERAL_AND_ADMINISTRATIVE_EXPENSES = "general_and_administrative_expenses"
     OPERATING_INCOME = "operating_income"
     EBITDA = "ebitda"
     NET_INCOME = "net_income"
     NET_LOSS = "net_loss"
     CASH_AND_EQUIVALENTS = "cash_and_cash_equivalents"
+    SHORT_TERM_INVESTMENTS = "short_term_investments"
     CURRENT_ASSETS = "current_assets"
     TOTAL_ASSETS = "total_assets"
     CURRENT_LIABILITIES = "current_liabilities"
@@ -42,6 +46,12 @@ class StatementType(str, Enum):
     CASH_FLOW_STATEMENT = "cash_flow_statement"
     FUNDING = "funding"
     UNSPECIFIED = "unspecified"
+
+
+class FinancialPeriodType(str, Enum):
+    ANNUAL = "annual"
+    QUARTERLY = "quarterly"
+    POINT_IN_TIME = "point_in_time"
 
 
 class ExtractionStatus(str, Enum):
@@ -87,6 +97,7 @@ class FinancialMetric(BaseModel):
     original_unit_scale: Optional[str] = None
     normalized_unit: Optional[str] = None
     reporting_period_label: Optional[str] = None
+    period_type: Optional[FinancialPeriodType] = None
     period_start_date: Optional[date] = None
     period_end_date: Optional[date] = None
     fiscal_year: Optional[int] = None
@@ -197,6 +208,7 @@ class CalculationInput(BaseModel):
     original_unit_scale: Optional[str] = None
     normalized_unit: Optional[str] = None
     reporting_period_label: Optional[str] = None
+    period_type: Optional[FinancialPeriodType] = None
     period_start_date: Optional[date] = None
     period_end_date: Optional[date] = None
     fiscal_year: Optional[int] = None
@@ -218,6 +230,7 @@ class FinancialCalculation(BaseModel):
     formula: str
     input_metrics: List[CalculationInput] = Field(default_factory=list)
     reporting_period_label: Optional[str] = None
+    period_type: Optional[FinancialPeriodType] = None
     period_start_date: Optional[date] = None
     period_end_date: Optional[date] = None
     fiscal_year: Optional[int] = None

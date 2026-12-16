@@ -1,5 +1,6 @@
 import http.client
 import ipaddress
+import re
 import socket
 import ssl
 import time
@@ -33,6 +34,8 @@ class RetrievedSource:
     content_type: str
     content: str
     from_cache: bool = False
+    link_text: str = ""
+    parent_url: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -82,6 +85,27 @@ _SKIPPED_EXTENSIONS = (
 )
 
 _LINK_SCORES = {
+    "annual report": 120,
+    "annual-report": 120,
+    "annualreport": 120,
+    "document": 3,
+    "report": 10,
+    "10-k": 120,
+    "10k": 120,
+    "form 10-k": 120,
+    "financial statements": 110,
+    "consolidated statements": 105,
+    "income statement": 100,
+    "balance sheet": 100,
+    "cash flow": 100,
+    "cash-flow": 100,
+    "download center": 95,
+    "download-center": 95,
+    "download": 55,
+    "liquidity": 50,
+    "capital expenditure": 50,
+    "revenue": 40,
+    "debt": 35,
     "about": 12,
     "company": 10,
     "team": 10,
@@ -106,6 +130,14 @@ _LINK_SCORES = {
     "career": 2,
 }
 
+_DOCUMENT_URL_RE = re.compile(
+    r"(?:https?:)?//[^\s\"'<>]+|(?:/[^\s\"'<>]+)", re.IGNORECASE
+)
+_FINANCIAL_LINK_TERMS = tuple(
+    term for term in _LINK_SCORES if term not in {"about", "company", "team", "founder", "product", "solution", "pricing", "customer", "case", "investor", "funding", "press", "news", "media", "blog", "legal", "terms", "privacy", "compliance", "contact", "career"}
+)
+_MULTI_LABEL_PUBLIC_SUFFIXES = {"co.uk", "com.au", "co.jp", "co.in", "com.br", "com.cn", "com.sg", "co.nz"}
+
 _NEGATIVE_LINK_TERMS = (
     "login",
     "signin",
@@ -122,15 +154,62 @@ _NEGATIVE_LINK_TERMS = (
 class _AnchorParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.links: List[str] = []
+        self.links: List[tuple[str, str]] = []
+        self._active_link: Optional[dict[str, str]] = None
+        self._active_heading: Optional[str] = None
+        self._heading_parts: List[str] = []
+        self._script_depth = 0
 
     def handle_starttag(self, tag: str, attrs) -> None:
-        if tag.lower() != "a":
+        tag = tag.lower()
+        attributes = {name.lower(): (value or "").strip() for name, value in attrs}
+        if tag in {"h1", "h2", "h3"}:
+            self._active_heading = tag
+            self._heading_parts = []
+        if tag == "script":
+            self._script_depth += 1
+        url = attributes.get("href") or attributes.get("data-href") or attributes.get("data-url") or attributes.get("data-download-url")
+        if tag in {"a", "button", "link"} and url:
+            text = attributes.get("aria-label") or attributes.get("title") or ""
+            if tag == "link":
+                text = f"{text} {attributes.get('rel', '')} canonical metadata"
+                self.links.append((url, text))
+            else:
+                self._active_link = {"url": url, "text": text}
+        elif attributes.get("data-href") or attributes.get("data-url"):
+            self._active_link = {"url": attributes.get("data-href") or attributes.get("data-url", ""), "text": attributes.get("aria-label", "")}
+        for attr in ("content", "data-url", "data-document-url", "data-download-url"):
+            value = attributes.get(attr, "")
+            if value and ("url" in attr or tag == "meta"):
+                for candidate in _DOCUMENT_URL_RE.findall(value):
+                    self.links.append((candidate, f"embedded metadata {attributes.get('name', '')} {attributes.get('property', '')}"))
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag == "script":
+            self._script_depth = max(0, self._script_depth - 1)
+        if tag in {"h1", "h2", "h3"} and self._active_heading == tag:
+            self._active_heading = None
+        if tag in {"a", "button", "link"} and self._active_link:
+            heading = " ".join(self._heading_parts).strip()
+            text = f"{heading} {self._active_link['text']}".strip()
+            self.links.append((self._active_link["url"], text))
+            self._active_link = None
+
+    def handle_data(self, data: str) -> None:
+        if self._script_depth:
+            static_text = data.replace("\\/", "/").replace("&amp;", "&")
+            for candidate in _DOCUMENT_URL_RE.findall(static_text):
+                if _is_document_link(candidate):
+                    self.links.append((candidate, "static financial document metadata"))
             return
-        for name, value in attrs:
-            if name.lower() == "href" and value:
-                self.links.append(value.strip())
-                break
+        text = data.strip()
+        if not text:
+            return
+        if self._active_heading:
+            self._heading_parts.append(text)
+        if self._active_link is not None:
+            self._active_link["text"] = f"{self._active_link['text']} {text}".strip()
 
 
 def normalize_request_url(website: str) -> str:
@@ -224,7 +303,10 @@ class PublicDataRetriever:
         *,
         timeout_seconds: float = 12.0,
         max_pages: int = 5,
-        max_bytes: int = 2_000_000,
+        max_bytes: int = 12_000_000,
+        max_total_bytes: int = 24_000_000,
+        max_pdf_documents: int = 3,
+        max_discovery_depth: int = 2,
         user_agent: str = "VentrixResearchBot/0.1 (+public due-diligence research)",
         max_redirects: int = 5,
     ) -> None:
@@ -233,6 +315,9 @@ class PublicDataRetriever:
         self.timeout_seconds = timeout_seconds
         self.max_pages = max(1, max_pages)
         self.max_bytes = max_bytes
+        self.max_total_bytes = max(1, max_total_bytes)
+        self.max_pdf_documents = max(0, max_pdf_documents)
+        self.max_discovery_depth = max(0, max_discovery_depth)
         self.user_agent = user_agent
         self.max_redirects = max(0, max_redirects)
 
@@ -241,52 +326,87 @@ class PublicDataRetriever:
         website: str,
         *,
         max_pages: Optional[int] = None,
+        additional_urls: Sequence[str] = (),
     ) -> RetrievalReport:
         root_url = normalize_request_url(website)
         page_limit = max(1, min(max_pages or self.max_pages, self.max_pages))
         report = RetrievalReport()
+        origin_policies: dict[tuple[str, str, int], Optional[RobotFileParser]] = {}
+        queue: list[tuple[int, int, str, str, Optional[str]]] = [(0, 10_000, root_url, "", None)]
+        for index, extra in enumerate(additional_urls):
+            try:
+                candidate = normalize_request_url(extra)
+            except UnsafeURLError as exc:
+                report.failures.append(RetrievalFailure(str(extra), f"Unsafe document URL: {exc}"))
+                continue
+            queue.append((0, 9_000 - index, candidate, "official financial document", root_url))
 
-        robots, robots_failure = self._load_robots(root_url)
-        if robots_failure:
-            report.failures.append(robots_failure)
-            return report
-        if robots is not None and not robots.can_fetch(self.user_agent, root_url):
-            report.failures.append(
-                RetrievalFailure(root_url, "Blocked by the site's robots.txt policy")
-            )
-            return report
-
+        attempted: set[str] = set()
+        total_bytes = 0
+        pdf_count = 0
         last_request_at = time.monotonic()
-        self._wait_for_robots_rate(robots, last_request_at)
-        root_source, root_failure = self._fetch(root_url)
-        last_request_at = time.monotonic()
-        if root_failure:
-            report.failures.append(root_failure)
-            return report
-
-        report.sources.append(root_source)
-        if page_limit == 1:
-            return report
-
-        links = self._discover_links(root_source.content, root_source.final_url)
-        attempted = {root_url, root_source.final_url}
-
-        for link in links:
-            if len(report.sources) + len(report.failures) >= page_limit:
+        while queue and len(report.sources) + len(report.failures) < page_limit:
+            queue.sort(key=lambda item: (item[0], -item[1]))
+            depth, _, candidate, link_text, parent_url = queue.pop(0)
+            if candidate in attempted:
+                continue
+            attempted.add(candidate)
+            origin = _origin_tuple(candidate)
+            if origin not in origin_policies:
+                robots, robots_failure = self._load_robots(candidate)
+                if robots_failure:
+                    report.failures.append(robots_failure)
+                    origin_policies[origin] = None
+                    continue
+                origin_policies[origin] = robots
+            robots = origin_policies[origin]
+            if robots is not None and not robots.can_fetch(self.user_agent, candidate):
+                report.failures.append(RetrievalFailure(candidate, "Blocked by the site's robots.txt policy"))
+                continue
+            remaining = self.max_total_bytes - total_bytes
+            if remaining <= 0:
+                report.failures.append(RetrievalFailure(candidate, "Total retrieval byte limit reached"))
                 break
-            if link in attempted:
-                continue
-            attempted.add(link)
-            if robots is not None and not robots.can_fetch(self.user_agent, link):
-                continue
-
             self._wait_for_robots_rate(robots, last_request_at)
-            source, failure = self._fetch(link)
+            source, failure = self._fetch(candidate, response_limit=min(self.max_bytes, remaining))
             last_request_at = time.monotonic()
-            if source:
-                report.sources.append(source)
-            elif failure:
+            if failure:
                 report.failures.append(failure)
+                continue
+            if source is None:
+                continue
+            source = RetrievedSource(
+                url=source.url,
+                final_url=source.final_url,
+                status_code=source.status_code,
+                content_type=source.content_type,
+                content=source.content,
+                from_cache=source.from_cache,
+                link_text=link_text,
+                parent_url=parent_url,
+            )
+            size = _content_size(source)
+            total_bytes += size
+            is_pdf = _page_contains_pdf(FetchedPage(source.status_code, source.final_url, source.content_type, source.content))
+            if is_pdf:
+                pdf_count += 1
+                if pdf_count > self.max_pdf_documents:
+                    report.failures.append(RetrievalFailure(candidate, "PDF document limit exceeded"))
+                    continue
+            report.sources.append(source)
+
+            if depth >= self.max_discovery_depth or not _is_html(source.content_type):
+                continue
+            for score, link, text in self._ranked_links(source.content, source.final_url):
+                if link in attempted or any(item[2] == link for item in queue):
+                    continue
+                if score <= 0:
+                    continue
+                target_host = urlsplit(link).hostname or ""
+                source_host = urlsplit(source.final_url).hostname or ""
+                if not _same_site_or_sec(source_host, target_host, text, link):
+                    continue
+                queue.append((depth + 1, score, link, text, source.final_url))
 
         return report
 
@@ -345,7 +465,8 @@ class PublicDataRetriever:
             )
         return parser, None
 
-    def _fetch(self, url: str):
+    def _fetch(self, url: str, *, response_limit: Optional[int] = None):
+        byte_limit = min(self.max_bytes, response_limit or self.max_bytes)
         if self.cache:
             cached = self.cache.get(url)
             if cached:
@@ -356,20 +477,20 @@ class PublicDataRetriever:
                         url,
                         f"HTTP {cached.status_code}",
                     )
-                return (
-                    RetrievedSource(
+                cached_source = RetrievedSource(
                         url=url,
                         final_url=cached.final_url or url,
                         status_code=cached.status_code or 200,
                         content_type=cached.content_type or "",
                         content=cached.content or "",
                         from_cache=True,
-                    ),
-                    None,
-                )
+                    )
+                if _content_size(cached_source) > byte_limit:
+                    return None, RetrievalFailure(url, "Cached response exceeds the current response size limit")
+                return cached_source, None
 
         try:
-            page = self._fetch_page(url)
+            page = self._fetch_page(url, byte_limit=byte_limit)
         except Exception as exc:
             reason = f"Fetch failed: {exc}"
             if self.cache:
@@ -428,7 +549,7 @@ class PublicDataRetriever:
         content_size = len(page.content.encode("utf-8", errors="replace"))
         if pdf_content:
             content_size = len(page.content.encode("latin-1", errors="replace"))
-        if content_size > self.max_bytes:
+        if content_size > byte_limit:
             reason = "Response exceeded the maximum allowed size"
             if self.cache:
                 self.cache.set(
@@ -460,13 +581,13 @@ class PublicDataRetriever:
             None,
         )
 
-    def _fetch_page(self, url: str) -> FetchedPage:
+    def _fetch_page(self, url: str, *, byte_limit: Optional[int] = None) -> FetchedPage:
         if self.fetcher is not None:
             return self.fetcher(url)
 
         current_url = normalize_request_url(url)
         for redirect_count in range(self.max_redirects + 1):
-            page = self._request_pinned(current_url)
+            page = self._request_pinned(current_url, byte_limit=byte_limit)
             if not page.redirect_location:
                 return page
             if redirect_count >= self.max_redirects:
@@ -479,7 +600,7 @@ class PublicDataRetriever:
 
         raise ValueError("The page exceeded the redirect limit")
 
-    def _request_pinned(self, url: str) -> FetchedPage:
+    def _request_pinned(self, url: str, *, byte_limit: Optional[int] = None) -> FetchedPage:
         """Fetch one URL while connecting only to a validated DNS address.
 
         The socket connects to an IP from the validated DNS answer directly,
@@ -530,8 +651,9 @@ class PublicDataRetriever:
                         redirect_location=response.headers.get("location"),
                     )
 
-                body = response.read(self.max_bytes + 1)
-                if len(body) > self.max_bytes:
+                response_max = min(self.max_bytes, byte_limit or self.max_bytes)
+                body = response.read(response_max + 1)
+                if len(body) > response_max:
                     raise ValueError("Response exceeded the maximum allowed size")
                 charset = response.headers.get_content_charset() or "utf-8"
                 is_pdf = (
@@ -557,7 +679,7 @@ class PublicDataRetriever:
         raise OSError(f"Could not connect to the public website: {last_error}")
 
 
-    def _discover_links(self, html: str, base_url: str) -> Sequence[str]:
+    def _ranked_links(self, html: str, base_url: str) -> Sequence[tuple[int, str, str]]:
         parser = _AnchorParser()
         try:
             parser.feed(html)
@@ -567,12 +689,10 @@ class PublicDataRetriever:
         base_host = urlsplit(base_url).hostname
         if not base_host:
             return []
-        base_origin = _origin_tuple(base_url)
-
         seen = {normalize_request_url(base_url)}
-        scored: List[tuple[int, int, str]] = []
+        scored: List[tuple[int, int, str, str]] = []
 
-        for index, href in enumerate(parser.links):
+        for index, (href, link_text) in enumerate(parser.links):
             href = href.strip()
             if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
                 continue
@@ -581,13 +701,6 @@ class PublicDataRetriever:
             parsed = urlsplit(absolute)
             if parsed.scheme.lower() not in {"http", "https"}:
                 continue
-            try:
-                candidate_origin = _origin_tuple(absolute)
-            except ValueError:
-                continue
-            if candidate_origin != base_origin:
-                continue
-
             path = parsed.path.lower()
             if path.endswith(_SKIPPED_EXTENSIONS):
                 continue
@@ -601,17 +714,60 @@ class PublicDataRetriever:
                 continue
             seen.add(candidate)
 
-            hint = f"{parsed.path}?{parsed.query}".lower()
+            hint = f"{link_text} {parsed.path}?{parsed.query}".lower()
             if any(term in hint for term in _NEGATIVE_LINK_TERMS):
                 continue
 
-            score = sum(
-                points for term, points in _LINK_SCORES.items() if term in hint
-            )
-            scored.append((score, index, candidate))
+            score = sum(points for term, points in _LINK_SCORES.items() if term in hint)
+            if _is_document_link(hint):
+                score += 80
+            scored.append((score, index, candidate, link_text))
 
         scored.sort(key=lambda item: (-item[0], item[1]))
-        return [candidate for _, _, candidate in scored]
+        return [(score, candidate, text) for score, _, candidate, text in scored]
+
+    def _discover_links(self, html: str, base_url: str) -> Sequence[str]:
+        """Compatibility API returning candidates in financial relevance order."""
+        return [candidate for _, candidate, _ in self._ranked_links(html, base_url)]
+
+
+def _is_html(content_type: str) -> bool:
+    return (content_type or "").split(";", 1)[0].strip().lower() in {"text/html", "application/xhtml+xml"}
+
+
+def _content_size(source: RetrievedSource) -> int:
+    try:
+        return len(source.content.encode("latin-1")) if _page_contains_pdf(
+            FetchedPage(source.status_code, source.final_url, source.content_type, source.content)
+        ) else len(source.content.encode("utf-8", errors="replace"))
+    except UnicodeEncodeError:
+        return len(source.content.encode("utf-8", errors="replace"))
+
+
+def _is_document_link(hint: str) -> bool:
+    lowered = hint.lower()
+    return any(term in lowered for term in _FINANCIAL_LINK_TERMS) or lowered.rstrip().endswith((".pdf", ".htm", ".html"))
+
+
+def _same_site_or_sec(source_host: str, target_host: str, link_text: str, url: str) -> bool:
+    source = (source_host or "").lower().rstrip(".")
+    target = (target_host or "").lower().rstrip(".")
+    if source == target or source.endswith("." + target) or target.endswith("." + source):
+        return True
+    if _registrable_domain(source) == _registrable_domain(target):
+        return True
+    hint = f"{link_text} {url}".lower()
+    if (target == "sec.gov" or target.endswith(".sec.gov")) and _is_document_link(hint):
+        return True
+    return target == "aka.ms" and "microsoft.com" in source and _is_document_link(hint)
+
+
+def _registrable_domain(hostname: str) -> str:
+    labels = (hostname or "").lower().rstrip(".").split(".")
+    if len(labels) <= 2:
+        return ".".join(labels)
+    suffix = ".".join(labels[-2:])
+    return ".".join(labels[-3:]) if suffix in _MULTI_LABEL_PUBLIC_SUFFIXES else suffix
 
 
 def _origin_tuple(url: str) -> tuple[str, str, int]:

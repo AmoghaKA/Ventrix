@@ -19,7 +19,9 @@ from app.financial import (
     FinancialExtractionResult,
     FinancialMetric,
     FinancialMetricKey,
+    FinancialPeriodType,
     StatementType,
+    calculate_financial_metrics,
     extract_financials,
 )
 from app.llm.gateway import LLMResponse
@@ -113,14 +115,17 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("cited revenue source", output.detailed_explanations["Key financial concerns"])
         self.assertIn("primary financial statements", output.detailed_explanations["Recommended investor next steps"])
 
-    async def test_provider_failure_returns_unknown_dimensions_and_keeps_metrics(self):
+    async def test_provider_failure_returns_deterministic_findings_and_keeps_metrics(self):
         gateway = StubGateway(error=RuntimeError("provider secret details"))
         output = await FinancialAgent(gateway=gateway).run(
             5, {"analysis_id": 10, "evidence": [self.evidence()]}
         )
         self.assertEqual(output.execution_status, ExecutionStatus.PARTIAL)
         self.assertEqual(output.risk_level, RiskLevel.UNKNOWN)
-        self.assertTrue(all(item.risk_level == RiskLevel.UNKNOWN for item in output.findings))
+        self.assertNotEqual(
+            next(item for item in output.findings if item.dimension == "Revenue").summary,
+            "No validated financial interpretation is available for this dimension.",
+        )
         self.assertTrue(any(item.startswith("LLM interpretation was unavailable") for item in output.missing_information))
         self.assertIn('"metric_key":"revenue"', output.detailed_explanations["Financial metrics and calculations"])
         self.assertNotIn("provider secret details", output.missing_information)
@@ -254,7 +259,11 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
         output = await FinancialAgent(gateway=gateway).run(
             5, {"analysis_id": 10, "evidence": [source, unrelated]}
         )
-        self.assertEqual(output.risk_level, RiskLevel.UNKNOWN)
+        self.assertNotEqual(output.risk_level, RiskLevel.UNKNOWN)
+        profit_finding = next(item for item in output.findings if item.dimension == "Profitability")
+        self.assertIn("Net Income", profit_finding.summary)
+        self.assertNotIn("Validated LLM context", profit_finding.explanation)
+        self.assertTrue(any("did not pass validation" in item for item in output.missing_information))
 
     async def test_calculation_with_matching_input_provenance_is_accepted(self):
         statement = "Revenue declined to USD 120 million in FY2024. Net income was USD 12 million in FY2024."
@@ -277,8 +286,11 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
             5, {"analysis_id": 10, "evidence": [source]}
         )
         finding = next(item for item in output.findings if item.dimension == "Profitability")
-        self.assertEqual(finding.summary, "The net profit margin is available.")
-        self.assertEqual(finding.risk_level, RiskLevel.UNKNOWN)
+        self.assertIn("Net Income", finding.summary)
+        self.assertIn("12 million", finding.summary)
+        self.assertIn("Validated LLM context", finding.explanation)
+        self.assertIn("net profit margin is available", finding.explanation)
+        self.assertEqual(finding.category, "deterministic_plus_llm_context")
 
     async def test_unsupported_overall_summary_and_investor_impact_are_rejected(self):
         for field, claim in (
@@ -390,6 +402,256 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(item["statement_type"], "income_statement")
         self.assertEqual(item["actuality"], "forecast_or_target")
         self.assertEqual(item["source_evidence_id"], 1)
+
+    @staticmethod
+    def _microsoft_style_metrics(evidence_id=1):
+        metrics = []
+        source_url = f"https://example.test/evidence/{evidence_id}"
+
+        def add(key, value, year, period_type, label, statement, *, end=None, start=None, scale="million"):
+            original = str(Decimal(str(value)) / Decimal("1000000"))
+            excerpt = f"{key.value.replace('_', ' ').title()} {original} million {label}"
+            metrics.append(FinancialMetric(
+                metric_key=key,
+                original_metric_label=key.value.replace("_", " ").title(),
+                normalized_value=Decimal(str(value)),
+                original_numeric_value=original,
+                currency_code="USD",
+                currency_symbol="$",
+                original_unit_scale=scale,
+                normalized_unit="currency",
+                reporting_period_label=label,
+                period_type=period_type,
+                period_start_date=start,
+                period_end_date=end,
+                fiscal_year=year,
+                statement_type=statement,
+                source_evidence_id=evidence_id,
+                source_url=source_url,
+                source_title="Synthetic financial filing",
+                source_category="financial",
+                supporting_excerpt=excerpt,
+                evidence_verification_status="verified",
+                actuality="actual",
+                extraction_method="structured_table",
+            ))
+
+        annual_values = {
+            2024: {
+                FinancialMetricKey.REVENUE: "100000000000",
+                FinancialMetricKey.GROSS_PROFIT: "55000000000",
+                FinancialMetricKey.OPERATING_INCOME: "15000000000",
+                FinancialMetricKey.NET_INCOME: "9000000000",
+                FinancialMetricKey.OPERATING_CASH_FLOW: "18000000000",
+                FinancialMetricKey.CAPITAL_EXPENDITURE: "-5000000000",
+            },
+            2025: {
+                FinancialMetricKey.REVENUE: "120000000000",
+                FinancialMetricKey.GROSS_PROFIT: "70000000000",
+                FinancialMetricKey.OPERATING_INCOME: "20000000000",
+                FinancialMetricKey.NET_INCOME: "12000000000",
+                FinancialMetricKey.OPERATING_CASH_FLOW: "22000000000",
+                FinancialMetricKey.CAPITAL_EXPENDITURE: "-6000000000",
+            },
+            2026: {
+                FinancialMetricKey.REVENUE: "150000000000",
+                FinancialMetricKey.GROSS_PROFIT: "90000000000",
+                FinancialMetricKey.OPERATING_INCOME: "30000000000",
+                FinancialMetricKey.NET_INCOME: "18000000000",
+                FinancialMetricKey.OPERATING_CASH_FLOW: "25000000000",
+                FinancialMetricKey.INVESTING_CASH_FLOW: "-12000000000",
+                FinancialMetricKey.FINANCING_CASH_FLOW: "-3000000000",
+                FinancialMetricKey.CAPITAL_EXPENDITURE: "-8000000000",
+            },
+        }
+        for year, rows in annual_values.items():
+            for key, value in rows.items():
+                add(
+                    key,
+                    value,
+                    year,
+                    FinancialPeriodType.ANNUAL,
+                    f"FY{year}",
+                    StatementType.CASH_FLOW_STATEMENT if key in {
+                        FinancialMetricKey.OPERATING_CASH_FLOW,
+                        FinancialMetricKey.INVESTING_CASH_FLOW,
+                        FinancialMetricKey.FINANCING_CASH_FLOW,
+                        FinancialMetricKey.CAPITAL_EXPENDITURE,
+                    } else StatementType.INCOME_STATEMENT,
+                    start=date(year - 1, 7, 1),
+                    end=date(year, 6, 30),
+                )
+        balance = {
+            FinancialMetricKey.CASH_AND_EQUIVALENTS: "10000000000",
+            FinancialMetricKey.SHORT_TERM_INVESTMENTS: "8000000000",
+            FinancialMetricKey.CURRENT_ASSETS: "40000000000",
+            FinancialMetricKey.CURRENT_LIABILITIES: "25000000000",
+            FinancialMetricKey.TOTAL_ASSETS: "70000000000",
+            FinancialMetricKey.TOTAL_LIABILITIES: "35000000000",
+            FinancialMetricKey.SHORT_TERM_DEBT: "5000000000",
+            FinancialMetricKey.LONG_TERM_DEBT: "10000000000",
+            FinancialMetricKey.SHAREHOLDERS_EQUITY: "35000000000",
+        }
+        for key, value in balance.items():
+            add(
+                key,
+                value,
+                2026,
+                FinancialPeriodType.POINT_IN_TIME,
+                "As of June 30, 2026",
+                StatementType.BALANCE_SHEET,
+                end=date(2026, 6, 30),
+            )
+        return metrics
+
+    async def test_timeout_preserves_evidence_grounded_findings_for_all_dimensions(self):
+        metrics = self._microsoft_style_metrics()
+        calculations = calculate_financial_metrics(metrics)
+        found = {item.metric_key for item in metrics}
+        extraction = FinancialExtractionResult(
+            metrics=metrics,
+            missing_metrics=[key for key in FinancialMetricKey if key not in found],
+        )
+        snippets = "\n".join(item.supporting_excerpt for item in metrics)
+        source = self.evidence(raw_text=snippets, extracted_information=snippets)
+        gateway = StubGateway(error=TimeoutError("simulated Gemini timeout"))
+        agent = FinancialAgent(gateway=gateway)
+        with patch.object(agent, "_extract_and_calculate", return_value=(extraction, calculations, None)):
+            output = await agent.run(
+                5,
+                {"analysis_id": 10, "fiscal_year": 2026, "evidence": [source]},
+            )
+
+        self.assertEqual(output.execution_status, ExecutionStatus.PARTIAL)
+        self.assertLessEqual(len(gateway.prompt), 18_000)
+        self.assertEqual(len(output.findings), 8)
+        self.assertTrue(all(item.evidence_references == [1] for item in output.findings if item.dimension != "Funding history"))
+        self.assertTrue(all("No validated financial interpretation" not in item.summary for item in output.findings))
+        by_dimension = {item.dimension: item for item in output.findings}
+        self.assertIn("could not be established", by_dimension["Funding history"].summary)
+        self.assertIn("150000 million", by_dimension["Revenue"].summary)
+        self.assertIn("25.00%", by_dimension["Revenue"].summary)
+        self.assertIn("60.00%", by_dimension["Profitability"].summary)
+        self.assertIn("free cash flow", by_dimension["Cash flow"].explanation.lower())
+        self.assertIn("1.6000x", by_dimension["Liquidity"].explanation)
+        self.assertIn("interest-bearing debt", by_dimension["Debt and liabilities"].explanation)
+        self.assertIn("positive", by_dimension["Financial strengths"].explanation.lower())
+        self.assertIn("No configured adverse financial screen", by_dimension["Financial risks"].summary)
+        detail = json.loads(output.detailed_explanations["Financial evidence by dimension"])
+        self.assertEqual(detail["requested_fiscal_year"], 2026)
+        self.assertEqual(detail["dimensions"]["Revenue"]["finding_type"], "deterministic_financial_analysis")
+
+    async def test_debt_screen_does_not_lower_a_more_severe_financial_risk(self):
+        metrics = self._microsoft_style_metrics()
+        for metric in metrics:
+            if metric.metric_key == FinancialMetricKey.OPERATING_INCOME and metric.fiscal_year == 2026:
+                metric.normalized_value = Decimal("-1000000000")
+            elif metric.metric_key == FinancialMetricKey.SHORT_TERM_DEBT:
+                metric.normalized_value = Decimal("15000000000")
+            elif metric.metric_key == FinancialMetricKey.LONG_TERM_DEBT:
+                metric.normalized_value = Decimal("15000000000")
+            elif metric.metric_key == FinancialMetricKey.SHAREHOLDERS_EQUITY:
+                metric.normalized_value = Decimal("20000000000")
+
+        calculations = calculate_financial_metrics(metrics)
+        extraction = FinancialExtractionResult(metrics=metrics, missing_metrics=[])
+        source = self.evidence(
+            raw_text="\n".join(item.supporting_excerpt for item in metrics),
+            extracted_information="financial statements",
+        )
+        agent = FinancialAgent(gateway=StubGateway(error=TimeoutError("simulated timeout")))
+        with patch.object(agent, "_extract_and_calculate", return_value=(extraction, calculations, None)):
+            output = await agent.run(
+                5,
+                {"analysis_id": 10, "fiscal_year": 2026, "evidence": [source]},
+            )
+
+        risks = {item.dimension: item.risk_level for item in output.findings}
+        self.assertEqual(risks["Financial risks"], RiskLevel.HIGH)
+
+    async def test_valid_llm_prose_enriches_but_does_not_replace_deterministic_figures(self):
+        metrics = self._microsoft_style_metrics()
+        calculations = calculate_financial_metrics(metrics)
+        extraction = FinancialExtractionResult(metrics=metrics, missing_metrics=[])
+        excerpts = "\n".join(item.supporting_excerpt for item in metrics)
+        source = self.evidence(raw_text=excerpts, extracted_information=excerpts)
+        revenue_excerpt = next(
+            item.supporting_excerpt for item in metrics
+            if item.metric_key == FinancialMetricKey.REVENUE and item.fiscal_year == 2026
+        )
+        assessment = _assessment(excerpt=revenue_excerpt).model_copy(deep=True)
+        revenue = next(item for item in assessment.dimensions if item.dimension == "Revenue")
+        revenue.summary = "Revenue was reported."
+        revenue.explanation = "Revenue is available."
+        revenue.investor_impact = "Review revenue."
+        revenue.risk_level = RiskLevel.UNKNOWN
+        assessment.overall_risk = RiskLevel.UNKNOWN
+        revenue.supporting_evidence = [EvidenceSupport(evidence_id=1, excerpt=revenue_excerpt)]
+        gateway = StubGateway(assessment=assessment)
+        agent = FinancialAgent(gateway=gateway)
+        with patch.object(agent, "_extract_and_calculate", return_value=(extraction, calculations, None)):
+            output = await agent.run(5, {"analysis_id": 10, "fiscal_year": 2026, "evidence": [source]})
+        revenue_finding = next(item for item in output.findings if item.dimension == "Revenue")
+        self.assertIn("150000 million", revenue_finding.summary)
+        self.assertIn("Validated LLM context", revenue_finding.explanation)
+        self.assertIn("Revenue was reported.", revenue_finding.explanation)
+        self.assertEqual(revenue_finding.category, "deterministic_plus_llm_context")
+
+    async def test_invalid_llm_response_keeps_deterministic_findings(self):
+        metrics = self._microsoft_style_metrics()
+        calculations = calculate_financial_metrics(metrics)
+        extraction = FinancialExtractionResult(metrics=metrics, missing_metrics=[])
+        excerpts = "\n".join(item.supporting_excerpt for item in metrics)
+        source = self.evidence(raw_text=excerpts, extracted_information=excerpts)
+        gateway = StubGateway(assessment=None)
+        agent = FinancialAgent(gateway=gateway)
+        with patch.object(agent, "_extract_and_calculate", return_value=(extraction, calculations, None)):
+            output = await agent.run(5, {"analysis_id": 10, "fiscal_year": 2026, "evidence": [source]})
+        self.assertEqual(output.execution_status, ExecutionStatus.PARTIAL)
+        self.assertIn("150000 million", next(item for item in output.findings if item.dimension == "Revenue").summary)
+        self.assertTrue(all(item.evidence_references for item in output.findings if item.dimension != "Funding history"))
+
+    async def test_period_aggregation_does_not_duplicate_calculated_and_unavailable(self):
+        metrics = self._microsoft_style_metrics()
+        calculations = calculate_financial_metrics(metrics)
+        extraction = FinancialExtractionResult(metrics=metrics, missing_metrics=[])
+        source = self.evidence(raw_text="\n".join(item.supporting_excerpt for item in metrics))
+        gateway = StubGateway(error=TimeoutError("simulated timeout"))
+        agent = FinancialAgent(gateway=gateway)
+        with patch.object(agent, "_extract_and_calculate", return_value=(extraction, calculations, None)):
+            output = await agent.run(5, {"analysis_id": 10, "fiscal_year": 2026, "evidence": [source]})
+        payload = json.loads(output.detailed_explanations["Financial metrics and calculations"])
+        calculated = payload["calculations"]["calculated"]
+        unavailable = payload["calculations"]["unavailable"]
+        calculated_keys = {item["calculation_key"] for item in calculated}
+        unavailable_keys = {item["calculation_key"] for item in unavailable}
+        self.assertNotIn("free_cash_flow", unavailable_keys)
+        self.assertNotIn("gross_profit_margin", unavailable_keys)
+        self.assertNotIn("current_ratio", unavailable_keys)
+        self.assertIn("ebitda_margin", unavailable_keys)
+        self.assertIn("free_cash_flow", calculated_keys)
+
+    async def test_microsoft_fy2026_report_has_no_period_conflicts_and_records_timeout(self):
+        from pathlib import Path
+
+        report_path = Path(__file__).resolve().parents[1] / "outputs" / "microsoft_fy2026_financial_assessment.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual(report["reporting_period"]["label"], "FY2026")
+        self.assertEqual(report["llm_execution"]["provider_generation_calls"], 1)
+        self.assertEqual(report["llm_execution"]["error_category"], "provider_timeout")
+        self.assertEqual(report["financial_agent"]["execution_status"], "PARTIAL")
+        self.assertTrue(all(
+            len(reference["excerpt"]) <= 180
+            for reference in report["financial_agent"]["evidence_references"]
+        ))
+        self.assertTrue(all(check["matches"] for check in report["independent_validation"]))
+        calculated = report["calculations"]["calculated"]
+        unavailable = report["calculations"]["unavailable"]
+        successful = {item["calculation_key"] for item in calculated}
+        unavailable = {item["calculation_key"] for item in unavailable}
+        self.assertNotIn("free_cash_flow", unavailable)
+        self.assertNotIn("gross_profit_margin", unavailable)
+        self.assertNotIn("current_ratio", unavailable)
 
     async def test_successful_analysis_keeps_caveat_out_of_missing_information(self):
         source_texts = {

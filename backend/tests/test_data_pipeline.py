@@ -410,6 +410,47 @@ class ExtractionTests(unittest.TestCase):
 
         self.assertIsNone(extract_source(source))
 
+    def test_html_extraction_retains_bounded_financial_table_cells(self):
+        url = "https://acme.example/annual-report"
+        source = RetrievedSource(
+            url=url,
+            final_url=url,
+            status_code=200,
+            content_type="text/html",
+            content=(
+                "<html><title>Acme FY2026 Annual Report</title><body>"
+                "FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA INCOME STATEMENTS "
+                "(In millions)"
+                "<table><tr><th>Year Ended June 30,</th><th>2026</th><th>2025</th></tr>"
+                "<tr><td>Total revenue</td><td>331,839</td><td>281,724</td></tr></table>"
+                "</body></html>"
+            ),
+        )
+
+        extracted = extract_source_detailed(source)
+
+        self.assertNotIsInstance(extracted, ExtractionFailure)
+        tables = extracted.source_metadata["financial_tables"]
+        self.assertTrue(tables)
+        self.assertEqual(tables[0]["rows"][1], ["Total revenue", "331,839", "281,724"])
+        self.assertLessEqual(sum(
+            len(cell) for table in tables for row in table["rows"] for cell in row
+        ), 300_000)
+
+    def test_currency_context_requires_a_referenced_non_ratio_xbrl_unit(self):
+        from app.data.extraction import _xbrl_currency
+
+        document = (
+            '<xbrli:unit id="U_USD"><xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unit>'
+            '<xbrli:unit id="U_USDShare"><xbrli:divide><xbrli:unitNumerator>'
+            '<xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unitNumerator>'
+            '<xbrli:unitDenominator><xbrli:measure>xbrli:shares</xbrli:measure>'
+            '</xbrli:unitDenominator></xbrli:divide></xbrli:unit>'
+            '<ix:nonfraction unitref="U_USD">331839</ix:nonfraction>'
+        )
+        self.assertEqual(_xbrl_currency(document), "USD")
+        self.assertIsNone(_xbrl_currency(document.replace('unitref="U_USD"', 'unitref="U_USDShare"')))
+
     def test_extracts_pdf_text_and_page_references(self):
         source = pdf_source(
             make_pdf(

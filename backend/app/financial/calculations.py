@@ -60,6 +60,7 @@ _USED_KEYS = {
     for spec in _PAIR_SPECS
     for key in (spec.first_input, spec.second_input)
 } | {FinancialMetricKey.CAPITAL_EXPENDITURE, FinancialMetricKey.NET_LOSS}
+_USED_KEYS.update({FinancialMetricKey.SHORT_TERM_DEBT, FinancialMetricKey.LONG_TERM_DEBT})
 
 
 def calculate_financial_metrics(metrics: Iterable[FinancialMetric]) -> FinancialCalculationResult:
@@ -77,11 +78,19 @@ def calculate_financial_metrics(metrics: Iterable[FinancialMetric]) -> Financial
     for period_key in sorted(period_keys, key=lambda value: repr(value)):
         period_records = [metric for metric in inputs
                           if metric.metric_key in _USED_KEYS and _period_key(metric) == period_key]
+        free_cash_flow = _calculate_free_cash_flow(inputs, period_key, period_records)
+        _store(result, free_cash_flow)
         for spec in _PAIR_SPECS:
-            calculation = _calculate_pair(spec, inputs, period_key, period_records)
+            calculation = (
+                _calculate_debt_to_equity(inputs, period_key, period_records)
+                if spec.key == CalculationKey.DEBT_TO_EQUITY_RATIO
+                else _calculate_free_cash_flow_margin(
+                    inputs, period_key, period_records, free_cash_flow,
+                )
+                if spec.key == CalculationKey.FREE_CASH_FLOW_MARGIN
+                else _calculate_pair(spec, inputs, period_key, period_records)
+            )
             _store(result, calculation)
-
-        _store(result, _calculate_free_cash_flow(inputs, period_key, period_records))
 
     growth_years = sorted({year for metric in inputs if metric.metric_key == FinancialMetricKey.REVENUE
                            if (year := _annual_year(metric)) is not None})
@@ -227,6 +236,151 @@ def _calculate_free_cash_flow(metrics: Sequence[FinancialMetric], period_key: Op
     return _calculated(key, name, value, CalculationUnit.CURRENCY_AMOUNT, formula, used, period_records)
 
 
+def _calculate_free_cash_flow_margin(
+    metrics: Sequence[FinancialMetric],
+    period_key: Optional[Tuple],
+    period_records: Sequence[FinancialMetric],
+    free_cash_flow: FinancialCalculation,
+) -> FinancialCalculation:
+    key = CalculationKey.FREE_CASH_FLOW_MARGIN
+    name = "Free cash flow margin"
+    formula = "(Free Cash Flow / Revenue) × 100; Free Cash Flow is reported or Operating Cash Flow - ABS(Capital Expenditure)"
+    revenue = _select(metrics, FinancialMetricKey.REVENUE, period_key)
+    fcf_keys = {item.metric_key for item in free_cash_flow.input_metrics}
+    fcf_ids = set(free_cash_flow.source_evidence_ids)
+    fcf_inputs = [
+        metric for metric in metrics
+        if metric.metric_key in fcf_keys
+        and metric.source_evidence_id in fcf_ids
+        and _period_key(metric) == period_key
+    ]
+    used = fcf_inputs + revenue.records
+    if free_cash_flow.status == CalculationStatus.AMBIGUOUS:
+        return _ambiguous(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                          f"Free cash flow is ambiguous: {free_cash_flow.explanation or 'input conflict'}",
+                          period_records)
+    if free_cash_flow.status != CalculationStatus.CALCULATED or free_cash_flow.value is None:
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            f"Free cash flow is unavailable: {free_cash_flow.explanation or 'required inputs are missing'}",
+                            period_records)
+    if revenue.ambiguous:
+        return _ambiguous(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                          revenue.problem or "Conflicting revenue figures were found.", period_records)
+    if revenue.record is None:
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            _missing_reason(metrics, (FinancialMetricKey.REVENUE,), period_key), period_records)
+    if period_key is None:
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            "Inputs do not identify a compatible reporting period.", period_records)
+    if not free_cash_flow.currency_code or not revenue.record.currency_code:
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            "A matching explicit currency code is required; symbols such as $ are ambiguous.",
+                            period_records)
+    if free_cash_flow.currency_code.upper() != revenue.record.currency_code.upper():
+        return _ambiguous(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                          "Inputs use different currency codes and cannot be combined.", period_records)
+    if free_cash_flow.actuality != _actuality(revenue.record):
+        return _ambiguous(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                          "Inputs mix actual, forecast, target, or unspecified figures.", period_records)
+    if not _is_usable(revenue.record):
+        return _ambiguous(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                          "Revenue is not a resolved extracted numeric value.", period_records)
+    if revenue.record.normalized_value == 0:
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            "Revenue is zero; the margin is undefined.", period_records)
+    try:
+        with localcontext() as context:
+            context.prec = 28
+            value = (free_cash_flow.value / revenue.record.normalized_value * Decimal(100)).quantize(
+                _PERCENT_QUANTUM, rounding=ROUND_HALF_UP,
+            )
+    except (ArithmeticError, ValueError):
+        return _unavailable(key, name, formula, CalculationUnit.PERCENTAGE, used,
+                            "The inputs could not be combined with Decimal arithmetic.", period_records)
+    return _calculated(key, name, value, CalculationUnit.PERCENTAGE, formula, used, period_records)
+
+
+def _calculate_debt_to_equity(metrics: Sequence[FinancialMetric], period_key: Optional[Tuple],
+                              period_records: Sequence[FinancialMetric]) -> FinancialCalculation:
+    """Use reported total debt, or sum explicitly reported interest-bearing debt."""
+    key = CalculationKey.DEBT_TO_EQUITY_RATIO
+    name = "Debt-to-equity ratio"
+    formula = "Total Interest-bearing Debt / Shareholders' Equity"
+    total = _select(metrics, FinancialMetricKey.TOTAL_DEBT, period_key)
+    equity = _select(metrics, FinancialMetricKey.SHAREHOLDERS_EQUITY, period_key)
+    if total.ambiguous or equity.ambiguous:
+        used = total.records + equity.records
+        return _ambiguous(key, name, formula, CalculationUnit.RATIO, used,
+                          total.problem or equity.problem or "Conflicting debt or equity figures were found.",
+                          period_records)
+
+    if total.record is not None:
+        debt_inputs = [total.record]
+        debt_value = total.record.normalized_value
+    else:
+        short = _select(metrics, FinancialMetricKey.SHORT_TERM_DEBT, period_key)
+        long = _select(metrics, FinancialMetricKey.LONG_TERM_DEBT, period_key)
+        if short.ambiguous or long.ambiguous:
+            used = short.records + long.records + equity.records
+            return _ambiguous(key, name, formula, CalculationUnit.RATIO, used,
+                              short.problem or long.problem or "Conflicting debt component figures were found.",
+                              period_records)
+        debt_inputs = [item for item in (short.record, long.record) if item is not None]
+        if short.record is None or long.record is None:
+            used = short.records + long.records + equity.records
+            if equity.record is None:
+                used.extend(equity.records)
+            reason = _missing_reason(
+                metrics,
+                (FinancialMetricKey.SHORT_TERM_DEBT, FinancialMetricKey.LONG_TERM_DEBT,
+                 FinancialMetricKey.SHAREHOLDERS_EQUITY),
+                period_key,
+            )
+            return _unavailable(key, name, formula, CalculationUnit.RATIO, used, reason, period_records)
+        if not _is_usable(short.record) or not _is_usable(long.record):
+            used = short.records + long.records + equity.records
+            return _ambiguous(key, name, formula, CalculationUnit.RATIO, used,
+                              "At least one debt component is not a resolved extracted numeric value.",
+                              period_records)
+        debt_value = short.record.normalized_value + long.record.normalized_value
+        total = _Selection(records=short.records + long.records,
+                           record=short.record)
+
+    used = debt_inputs + equity.records
+    if equity.record is None:
+        return _unavailable(key, name, formula, CalculationUnit.RATIO, used,
+                            _missing_reason(metrics, (FinancialMetricKey.SHAREHOLDERS_EQUITY,), period_key),
+                            period_records)
+    if period_key is None:
+        return _unavailable(key, name, formula, CalculationUnit.RATIO, used,
+                            "Inputs do not identify a compatible reporting period.", period_records)
+    actuality_problem = _actuality_problem(debt_inputs[0], equity.record)
+    if len(debt_inputs) == 2 and not actuality_problem:
+        actuality_problem = _actuality_problem(debt_inputs[1], equity.record)
+    if actuality_problem:
+        return _ambiguous(key, name, formula, CalculationUnit.RATIO, used,
+                          actuality_problem, period_records)
+    currency_problem, currency_ambiguous = _currency_problem(tuple(debt_inputs + [equity.record]))
+    if currency_problem:
+        constructor = _ambiguous if currency_ambiguous else _unavailable
+        return constructor(key, name, formula, CalculationUnit.RATIO, used,
+                           currency_problem, period_records)
+    if any(not _is_usable(item) for item in debt_inputs + [equity.record]):
+        return _ambiguous(key, name, formula, CalculationUnit.RATIO, used,
+                          "At least one input is not a resolved extracted numeric value.", period_records)
+    if equity.record.normalized_value == 0:
+        return _unavailable(key, name, formula, CalculationUnit.RATIO, used,
+                            "Shareholders' equity is zero; division is unavailable.", period_records)
+    try:
+        value = (debt_value / equity.record.normalized_value).quantize(
+            _RATIO_QUANTUM, rounding=ROUND_HALF_UP,
+        )
+    except (ArithmeticError, ValueError):
+        return _unavailable(key, name, formula, CalculationUnit.RATIO, used,
+                            "The inputs could not be combined with Decimal arithmetic.", period_records)
+    return _calculated(key, name, value, CalculationUnit.RATIO, formula, used, period_records)
+
+
 def _calculate_revenue_growth(metrics: Sequence[FinancialMetric], year: int) -> FinancialCalculation:
     key = CalculationKey.ANNUAL_REVENUE_GROWTH
     name = "Annual revenue growth"
@@ -352,17 +506,19 @@ def _currency_problem(metrics: Sequence[FinancialMetric]) -> Tuple[Optional[str]
 
 def _period_key(metric: FinancialMetric) -> Optional[Tuple]:
     if metric.period_start_date or metric.period_end_date:
-        return ("dates", metric.period_start_date, metric.period_end_date)
+        return ("dates", metric.period_start_date, metric.period_end_date, metric.period_type)
     year = _annual_year(metric)
     if year is not None:
-        return ("fiscal", year, metric.fiscal_quarter)
+        return ("fiscal", year, metric.fiscal_quarter, metric.period_type)
     if metric.reporting_period_label:
         label = re.sub(r"\s+", " ", metric.reporting_period_label.strip()).casefold()
-        return ("label", label)
+        return ("label", label, metric.period_type)
     return None
 
 
 def _is_annual(metric: FinancialMetric) -> bool:
+    if metric.period_type is not None and metric.period_type.value != "annual":
+        return False
     if metric.fiscal_quarter is not None or _annual_year(metric) is None:
         return False
     label = (metric.reporting_period_label or "").casefold()
@@ -442,6 +598,7 @@ def _to_input(metric: FinancialMetric) -> CalculationInput:
         original_unit_scale=metric.original_unit_scale,
         normalized_unit=metric.normalized_unit,
         reporting_period_label=metric.reporting_period_label,
+        period_type=metric.period_type,
         period_start_date=metric.period_start_date,
         period_end_date=metric.period_end_date,
         fiscal_year=metric.fiscal_year,
@@ -486,7 +643,7 @@ def _build(key: CalculationKey, name: str, value: Optional[Decimal], unit: Calcu
         identity = (metric.source_evidence_id, metric.source_url, metric.metric_key,
                     metric.original_numeric_value, metric.normalized_value,
                     metric.currency_code, metric.currency_symbol, metric.extraction_status,
-                    metric.reporting_period_label, metric.actuality, metric.supporting_excerpt)
+                    metric.reporting_period_label, metric.period_type, metric.actuality, metric.supporting_excerpt)
         if identity not in seen:
             unique.append(metric)
             seen.add(identity)
@@ -502,6 +659,7 @@ def _build(key: CalculationKey, name: str, value: Optional[Decimal], unit: Calcu
     actuality = next(iter(actuality_values)) if len(actuality_values) == 1 else None
     label = _period_label(period_records) or _period_label(unique)
     fiscal_year = next((item.fiscal_year for item in period_records if item.fiscal_year is not None), None)
+    period_type = next((item.period_type for item in period_records if item.period_type is not None), None)
     fiscal_quarter = next((item.fiscal_quarter for item in period_records if item.fiscal_quarter is not None), None)
     start_date = next((item.period_start_date for item in period_records if item.period_start_date is not None), None)
     end_date = next((item.period_end_date for item in period_records if item.period_end_date is not None), None)
@@ -513,6 +671,7 @@ def _build(key: CalculationKey, name: str, value: Optional[Decimal], unit: Calcu
         formula=formula,
         input_metrics=inputs,
         reporting_period_label=label,
+        period_type=period_type,
         period_start_date=start_date,
         period_end_date=end_date,
         fiscal_year=fiscal_year,
