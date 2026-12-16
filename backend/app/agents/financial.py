@@ -1808,9 +1808,24 @@ class FinancialAgent(EvidenceAgent):
             "Financial evidence by dimension": "",
         }
         missing: List[str] = []
-        for key in FinancialMetricKey:
-            if key in missing_metric_keys:
-                missing.append(f"Financial metric unavailable for the selected period: {key.value}.")
+        missing_metric_names = [key.value for key in FinancialMetricKey if key in missing_metric_keys]
+        if not evidence:
+            missing.append("No financial or company evidence was available for this analysis.")
+        elif missing_metric_names and not selected_metrics:
+            missing.append(
+                "No extractable financial metrics were found in the retrieved public evidence"
+                + (f" for {fiscal_year}." if fiscal_year else ".")
+                + " The available sources did not contain explicit, attributable financial disclosures "
+                "(such as revenue, profitability, cash flow, or balance-sheet figures)."
+            )
+        elif missing_metric_names:
+            preview = ", ".join(missing_metric_names[:8])
+            suffix = "" if len(missing_metric_names) <= 8 else f", +{len(missing_metric_names) - 8} more"
+            missing.append(
+                "Financial metrics not disclosed in retrieved evidence"
+                + (f" for {fiscal_year}" if fiscal_year else "")
+                + f": {preview}{suffix}."
+            )
         for fact in extraction.unresolved:
             missing.append(
                 f"Unresolved {fact.metric_key.value if fact.metric_key else 'financial fact'}: {fact.reason}"
@@ -1826,8 +1841,6 @@ class FinancialAgent(EvidenceAgent):
             missing.append(
                 "LLM interpretation was unavailable or did not pass validation; deterministic financial findings are retained."
             )
-        if not evidence:
-            missing.append("No financial or company evidence was available for this analysis.")
 
         assessment_by_name = {item.dimension: item for item in assessment.dimensions} if assessment else {}
         findings: List[AgentFinding] = []

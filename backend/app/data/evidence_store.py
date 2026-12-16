@@ -119,39 +119,55 @@ class EvidenceStore:
         report: RetrievalReport,
     ) -> StoreResult:
         result = StoreResult(total_sources=len(report.sources))
+        # Track records seen in this run so duplicate source URLs in the same
+        # report don't trigger UNIQUE(analysis_id, source_url) conflicts when
+        # autoflush is disabled.
+        pending_by_url: dict[str, Evidence] = {}
+        pending_failures_by_url: dict[str, DocumentExtractionFailure] = {}
+        seen_urls: set[str] = set()
 
         for source in report.sources:
-            extraction = extract_source_detailed(source)
             source_url = (source.final_url or source.url).strip()
+            if source_url in seen_urls:
+                result.skipped += 1
+                continue
+            seen_urls.add(source_url)
+
+            extraction = extract_source_detailed(source)
             if isinstance(extraction, ExtractionFailure):
                 result.extraction_failures.append(extraction)
                 result.skipped += 1
-                existing_failure = (
-                    self.db.query(DocumentExtractionFailure)
-                    .filter(
-                        DocumentExtractionFailure.analysis_id == analysis.id,
-                        DocumentExtractionFailure.source_url == source_url,
-                    )
-                    .one_or_none()
-                )
+                existing_failure = pending_failures_by_url.get(source_url)
                 if existing_failure is None:
-                    self.db.add(
-                        DocumentExtractionFailure(
-                            startup_id=startup.id,
-                            analysis_id=analysis.id,
-                            source_url=source_url,
-                            document_name=extraction.document_name,
-                            failure_stage=extraction.failure_stage,
-                            error_category=extraction.error_category,
-                            description=extraction.description,
+                    existing_failure = (
+                        self.db.query(DocumentExtractionFailure)
+                        .filter(
+                            DocumentExtractionFailure.analysis_id == analysis.id,
+                            DocumentExtractionFailure.source_url == source_url,
                         )
+                        .one_or_none()
                     )
+                if existing_failure is None:
+                    failure_row = DocumentExtractionFailure(
+                        user_id=analysis.user_id,
+                        startup_id=startup.id,
+                        analysis_id=analysis.id,
+                        source_url=source_url,
+                        document_name=extraction.document_name,
+                        failure_stage=extraction.failure_stage,
+                        error_category=extraction.error_category,
+                        description=extraction.description,
+                    )
+                    self.db.add(failure_row)
+                    pending_failures_by_url[source_url] = failure_row
                 else:
+                    existing_failure.user_id = analysis.user_id
                     existing_failure.startup_id = startup.id
                     existing_failure.document_name = extraction.document_name
                     existing_failure.failure_stage = extraction.failure_stage
                     existing_failure.error_category = extraction.error_category
                     existing_failure.description = extraction.description
+                    pending_failures_by_url[source_url] = existing_failure
                 continue
 
             extracted = extraction
@@ -165,14 +181,17 @@ class EvidenceStore:
             )
             if previous_failure is not None:
                 self.db.delete(previous_failure)
-            existing = (
-                self.db.query(Evidence)
-                .filter(
-                    Evidence.analysis_id == analysis.id,
-                    Evidence.source_url == source_url,
+
+            existing = pending_by_url.get(source_url)
+            if existing is None:
+                existing = (
+                    self.db.query(Evidence)
+                    .filter(
+                        Evidence.analysis_id == analysis.id,
+                        Evidence.source_url == source_url,
+                    )
+                    .one_or_none()
                 )
-                .one_or_none()
-            )
 
             if existing is None:
                 evidence = Evidence(
@@ -192,9 +211,11 @@ class EvidenceStore:
                     content_hash=extracted.content_hash,
                 )
                 self.db.add(evidence)
+                pending_by_url[source_url] = evidence
                 result.stored += 1
             else:
                 content_changed = existing.content_hash != extracted.content_hash
+                existing.user_id = analysis.user_id
                 existing.startup_id = startup.id
                 existing.source_title = extracted.source_title
                 existing.source_category = extracted.source_category
@@ -208,6 +229,7 @@ class EvidenceStore:
                 existing.content_hash = extracted.content_hash
                 if content_changed:
                     existing.verification_status = "verified"
+                pending_by_url[source_url] = existing
                 result.updated += 1
 
         self.db.flush()
