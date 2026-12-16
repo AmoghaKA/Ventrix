@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.agents.evidence_agent import DimensionSpec, EvidenceAgent
+from app.core.config import settings
 from app.agents.output import (
     AgentFinding,
     AgentOutput,
@@ -47,7 +48,7 @@ _MAX_PROMPT_CALCULATIONS = 40
 _MAX_SOURCE_EXCERPT = 900
 # Leave room for the fixed instruction prefix so the complete gateway prompt
 # remains below the 18,000 character budget.
-_MAX_PROMPT_CHARS = 17_200
+_MAX_PROMPT_CHARS = 15_000
 _NUMBER_TOKEN = re.compile(r"(?<![A-Za-z])(?:[$€£₹]\s*)?[+-]?\d[\d,]*(?:\.\d+)?\s*%?(?![A-Za-z])")
 _NUMBER_WORD = re.compile(r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|half|quarter|dozen)\b", re.I)
 _NEGATION = re.compile(r"\b(?:no|not|without|never|none|neither|lack(?:s|ing)?|unable|cannot|can't|didn't|doesn't|isn't|aren't|wasn't|weren't)\b", re.I)
@@ -251,7 +252,14 @@ class FinancialAgent(EvidenceAgent):
         for name in _DIMENSIONS
     )
 
-    def __init__(self, db=None, gateway=None, deterministic_thresholds=None) -> None:
+    def __init__(
+        self,
+        db=None,
+        gateway=None,
+        deterministic_thresholds=None,
+        *,
+        enable_llm: Optional[bool] = None,
+    ) -> None:
         super().__init__(db)
         self.gateway = gateway or llm_gateway
         self.deterministic_thresholds = dict(self.DETERMINISTIC_THRESHOLDS)
@@ -259,6 +267,11 @@ class FinancialAgent(EvidenceAgent):
             if name not in self.deterministic_thresholds:
                 raise ValueError(f"Unknown deterministic financial threshold: {name}")
             self.deterministic_thresholds[name] = Decimal(str(value))
+        if enable_llm is None:
+            # Explicit test/caller gateways still exercise the LLM path; the
+            # production default is deterministic and fast.
+            enable_llm = gateway is not None or settings.FINANCIAL_LLM_ENABLED
+        self.enable_llm = bool(enable_llm)
 
     async def run(self, startup_id: int, context: Optional[Dict[str, Any]] = None) -> AgentOutput:
         try:
@@ -280,39 +293,49 @@ class FinancialAgent(EvidenceAgent):
             _, selected_unavailable, selected_ambiguous = self._period_calculations(
                 calculations, requested_fiscal_year
             )
-            prompt, allowed_ids, metric_provenance, calculation_provenance = self._build_prompt(
-                evidence, extraction, calculations, fiscal_year=requested_fiscal_year
-            )
             llm_failure = None
             assessment = None
-            try:
-                response: LLMResponse = await self.gateway.generate(
-                    prompt=prompt,
-                    agent_name=self.name,
-                    response_schema=FinancialAssessmentResponse,
-                )
-                if response.provider == "Mock LLM":
-                    raise ValueError("Mock provider output is not an assessment")
-                assessment = response.parsed
-                if assessment is None:
-                    raise ValueError("LLM returned no validated financial assessment")
-                self._validate_references(
-                    assessment,
-                    allowed_ids,
-                    metric_provenance,
-                    calculation_provenance,
+            if self.enable_llm:
+                prompt, allowed_ids, metric_provenance, calculation_provenance = self._build_prompt(
                     evidence,
-                    set(FinancialMetricKey) - {item.metric_key for item in selected_metrics},
-                    {item.calculation_key for item in selected_unavailable},
-                    {item.calculation_key for item in selected_ambiguous},
+                    extraction,
+                    calculations,
+                    fiscal_year=requested_fiscal_year,
                 )
-            except Exception as exc:  # Provider or response errors must not stop analysis.
-                self.logger.warning(
-                    "Financial assessment unavailable (error_type=%s)",
-                    type(exc).__name__,
+                try:
+                    response: LLMResponse = await self.gateway.generate(
+                        prompt=prompt,
+                        agent_name=self.name,
+                        response_schema=FinancialAssessmentResponse,
+                        max_tokens=1200,
+                    )
+                    if response.provider == "Mock LLM":
+                        raise ValueError("Mock provider output is not an assessment")
+                    assessment = response.parsed
+                    if assessment is None:
+                        raise ValueError("LLM returned no validated financial assessment")
+                    self._validate_references(
+                        assessment,
+                        allowed_ids,
+                        metric_provenance,
+                        calculation_provenance,
+                        evidence,
+                        set(FinancialMetricKey) - {item.metric_key for item in selected_metrics},
+                        {item.calculation_key for item in selected_unavailable},
+                        {item.calculation_key for item in selected_ambiguous},
+                    )
+                except Exception as exc:  # Provider or response errors must not stop analysis.
+                    self.logger.warning(
+                        "Financial assessment unavailable (error_type=%s)",
+                        type(exc).__name__,
+                    )
+                    llm_failure = "LLM interpretation was unavailable or did not pass validation."
+                    assessment = None
+            else:
+                llm_failure = (
+                    "LLM interpretation was unavailable (skipped for fast, "
+                    "deterministic reporting)."
                 )
-                llm_failure = "LLM interpretation was unavailable or did not pass validation."
-                assessment = None
 
             return self._assemble_output(
                 analysis_id,
@@ -580,7 +603,17 @@ class FinancialAgent(EvidenceAgent):
             "Return concise narrative interpretation, with exact copied excerpts and supplied evidence IDs. "
             "A finding without relevant source support must remain UNKNOWN with no citation. "
             "Separate historical reported facts from calculated ratios and forecasts. "
-            "Return every dimension once and identify only missing keys listed for the selected period.\n\n"
+            "Use only supplied evidence IDs and metric/calculation keys. Do not invent numeric figures, "
+            "dates, URLs, source titles, or IDs in prose. Support every finding and concern with exact copied "
+            "source excerpts and matching IDs; overall claims must reuse finding excerpts. Citations must support "
+            "the relevant dimension and provenance. Unsupported dimensions remain UNKNOWN without references. "
+            "Return every dimension once, only missing keys for the selected period, and practical investor next steps. "
+            "The JSON object must use exactly these top-level keys: overall_summary, overall_risk, "
+            "investor_impact, key_financial_concerns, overall_supporting_evidence, missing_information, "
+            "recommended_investor_next_steps, dimensions. Each dimension must use keys: dimension, summary, "
+            "explanation, risk_level, evidence_ids, supporting_evidence, metric_keys, calculation_keys, "
+            "investor_impact. Supporting evidence entries use evidence_id and excerpt. Do not use name, "
+            "findings, missing_metrics, or references as keys.\n\n"
             f"Grounding data: {encoded}"
         )
         return prompt, allowed_ids, metric_provenance, calculation_provenance

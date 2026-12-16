@@ -1,18 +1,22 @@
 """API tests for agent orchestration using clearly labelled demo data."""
 
 import unittest
+from unittest.mock import patch
 
 from tests.llm_test_safety import disable_external_llm
+from app.data.market_research import MarketSnippet
+
+disable_external_llm()
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-disable_external_llm()
-
 from app.db.models import Analysis, Evidence, Startup
 from app.db.session import Base, get_db
 from app.main import app
+from app.workflows.service import create_workflow
 
 
 class AgentApiTests(unittest.TestCase):
@@ -41,6 +45,12 @@ class AgentApiTests(unittest.TestCase):
 
         app.dependency_overrides[get_db] = override_db
         self.client = TestClient(app)
+
+        # Keep API tests deterministic: evidence collection is covered in
+        # test_market_research.py, and these tests must not use the network.
+        search_patch = patch("app.api.search_market_snippets", return_value=[])
+        search_patch.start()
+        self.addCleanup(search_patch.stop)
 
     def tearDown(self):
         app.dependency_overrides.clear()
@@ -147,6 +157,98 @@ class AgentApiTests(unittest.TestCase):
             evidence.id,
             [reference["evidence_id"] for reference in payload["evidence_references"]],
         )
+
+    def test_manual_marketing_run_updates_agent_analysis_results(self):
+        evidence = self.add_evidence(
+            "Market brief",
+            "marketing",
+            (
+                "The workflow automation industry is forecast to grow at a 12% "
+                "CAGR. Demand is strongest among mid-sized finance teams."
+            ),
+            status="verified",
+        )
+        workflow = create_workflow(self.db, self.analysis.id)
+
+        run_response = self.client.post(
+            f"/api/v1/analyses/{self.analysis.id}/agents/marketing/run"
+        )
+        self.assertEqual(run_response.status_code, 200)
+
+        statuses = self.client.get(
+            f"/api/v1/analyses/{self.analysis.id}/workflow/agents"
+        ).json()
+        marketing = next(
+            item for item in statuses if item["agent_key"] == "marketing"
+        )
+
+        self.assertEqual(marketing["status"], "COMPLETED")
+        self.assertIsNotNone(marketing["output"])
+        self.assertEqual(marketing["output"]["agent_name"], "Marketing Agent")
+
+        findings = {
+            item["dimension"]: item
+            for item in marketing["output"]["findings"]
+        }
+        self.assertEqual(
+            findings["Market trends"]["evidence_status"], "VERIFIED"
+        )
+        self.assertIn(
+            evidence.id,
+            findings["Market trends"]["evidence_references"],
+        )
+
+        logs = self.client.get(
+            f"/api/v1/analyses/{self.analysis.id}/workflow/logs"
+        ).json()
+        self.assertTrue(
+            any(
+                item["event"] == "agent_run_completed"
+                and item["agent_key"] == "marketing"
+                and item["workflow_id"] == workflow.id
+                for item in logs
+            )
+        )
+
+    def test_marketing_run_collects_market_evidence_before_analysis(self):
+        snippets = [
+            MarketSnippet(
+                url="https://demo.example/reports/market",
+                title="[DEMO] Market report",
+                snippet=(
+                    "The workflow software market is forecast to grow at a "
+                    "12% CAGR. Competitors include FlowTech and MarketPro. "
+                    "Growth opportunities include new markets."
+                ),
+            )
+        ]
+
+        with patch(
+            "app.api.search_market_snippets", return_value=snippets
+        ):
+            response = self.client.post(
+                f"/api/v1/analyses/{self.analysis.id}/agents/marketing/run"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        findings = {
+            item["dimension"]: item for item in payload["findings"]
+        }
+        self.assertNotEqual(findings["Competitor analysis"]["risk_level"], "UNKNOWN")
+        self.assertNotEqual(findings["Market trends"]["risk_level"], "UNKNOWN")
+
+        stored = (
+            self.db.query(Evidence)
+            .filter(
+                Evidence.analysis_id == self.analysis.id,
+                Evidence.source_url == snippets[0].url,
+            )
+            .one_or_none()
+        )
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored.source_category, "marketing")
+        self.assertEqual(stored.verification_status, "unverified")
 
     def test_accepts_related_agent_alias(self):
         self.add_evidence(

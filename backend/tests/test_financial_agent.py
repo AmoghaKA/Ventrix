@@ -67,7 +67,7 @@ class StubGateway:
         self.provider = provider
         self.prompt = None
 
-    async def generate(self, *, prompt, agent_name, response_schema):
+    async def generate(self, *, prompt, agent_name, response_schema, **kwargs):
         self.prompt = prompt
         assert response_schema is FinancialAssessmentResponse
         if self.error:
@@ -76,6 +76,9 @@ class StubGateway:
 
 
 class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_default_configuration_skips_llm(self):
+        self.assertFalse(FinancialAgent().enable_llm)
+
     def evidence(self, **overrides):
         item = {
             "id": 1,
@@ -112,6 +115,8 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"evidence_id":1', gateway.prompt)
         self.assertIn('"extracted_metrics"', gateway.prompt)
         self.assertIn('"calculations"', gateway.prompt)
+        self.assertIn("overall_summary", gateway.prompt)
+        self.assertIn("supporting_evidence", gateway.prompt)
         self.assertIn("cited revenue source", output.detailed_explanations["Key financial concerns"])
         self.assertIn("primary financial statements", output.detailed_explanations["Recommended investor next steps"])
 

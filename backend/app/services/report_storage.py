@@ -1,12 +1,14 @@
 ﻿from typing import Any, Dict, Optional
 
-from supabase import create_client
-
 from app.core.config import settings
 from app.core.logging import logger
 from app.workflows.report import generate_report_pdf
 
 DEFAULT_REPORT_BUCKET = "ventrix-reports"
+
+# Kept as a module-level seam so callers/tests can inject a client factory while
+# the optional Supabase package remains a lazy import at runtime.
+create_client: Optional[Any] = None
 
 
 def build_report_storage_path(analysis_id: int) -> str:
@@ -33,10 +35,21 @@ def upload_report_pdf_to_supabase(
         )
         return None
 
+    client_factory = create_client
+    if client_factory is None:
+        try:
+            from supabase import create_client as client_factory
+        except Exception:
+            logger.warning(
+                "Skipping Supabase report PDF upload for analysis %s: supabase package is not installed.",
+                analysis_id,
+            )
+            return None
+
     try:
         pdf_bytes = generate_report_pdf(report, analysis=analysis, startup=startup)
         storage_path = build_report_storage_path(analysis_id)
-        client = create_client(supabase_url, service_role_key)
+        client = client_factory(supabase_url, service_role_key)
         client.storage.from_(bucket_name).upload(
             path=storage_path,
             file=pdf_bytes,

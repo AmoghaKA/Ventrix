@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
 
     # Provider model names (configurable)
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     NVIDIA_MODEL: str = "meta/llama-3.1-70b-instruct"
     MISTRAL_MODEL: str = "mistral-large-latest"
     GROQ_MODEL: str = "llama-3.1-8b-instant"
@@ -40,17 +40,21 @@ class Settings(BaseSettings):
     NVIDIA_API_BASE: str = "https://integrate.api.nvidia.com/v1"
     MISTRAL_API_BASE: str = "https://api.mistral.ai/v1"
 
-    # Provider priority (lower = tried first). Gemini primary, NVIDIA secondary, Mistral last.
+    # Provider priority (lower = tried first). Gemini remains first when its key
+    # is valid; fast Groq is preferred before the heavier NVIDIA/Mistral models.
     GEMINI_PRIORITY: int = 1
-    NVIDIA_PRIORITY: int = 2
-    MISTRAL_PRIORITY: int = 3
-    GROQ_PRIORITY: int = 4  # optional extra provider; not part of required fallback chain
+    GROQ_PRIORITY: int = 2  # fast fallback; not part of required fallback chain
+    NVIDIA_PRIORITY: int = 3
+    MISTRAL_PRIORITY: int = 4
 
     # LLM gateway behavior
-    LLM_TIMEOUT_SECONDS: float = 20.0
-    LLM_MAX_RETRIES: int = 1
-    LLM_RETRY_BACKOFF_SECONDS: float = 0.5
+    LLM_TIMEOUT_SECONDS: float = 12.0
+    LLM_MAX_RETRIES: int = 0
+    LLM_RETRY_BACKOFF_SECONDS: float = 0.2
     LLM_MOCK_MODE: bool = True
+    # Financial extraction is deterministic; LLM interpretation is optional and
+    # disabled by default so report generation does not wait on a slow model.
+    FINANCIAL_LLM_ENABLED: bool = False
 
     # Supabase (backend only - never expose service role key to frontend)
     SUPABASE_URL: str = ""

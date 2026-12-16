@@ -410,6 +410,31 @@ class PublicDataRetriever:
 
         return report
 
+    def fetch_url(
+        self,
+        url: str,
+    ) -> tuple[Optional[RetrievedSource], Optional[RetrievalFailure]]:
+        """Fetch one absolute URL under the same safety and robots policy.
+
+        ``retrieve`` is designed to crawl links on one website. Research
+        sources such as a search-results page need a single-page fetch, so
+        this exposes the guarded fetch path without following links.
+        """
+        try:
+            candidate = normalize_request_url(url)
+        except UnsafeURLError as exc:
+            return None, RetrievalFailure(url, str(exc))
+
+        robots, robots_failure = self._load_robots(candidate)
+        if robots_failure:
+            return None, robots_failure
+        if robots is not None and not robots.can_fetch(self.user_agent, candidate):
+            return None, RetrievalFailure(
+                candidate,
+                "Blocked by the site's robots.txt policy",
+            )
+        return self._fetch(candidate)
+
     def _wait_for_robots_rate(
         self,
         robots: Optional[RobotFileParser],
