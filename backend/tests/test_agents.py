@@ -195,7 +195,6 @@ class AgentTestCase(unittest.IsolatedAsyncioTestCase):
         )
 
 
-
 class FinancialAgentTests(AgentTestCase):
 
     async def test_financial_agent_preserves_deterministic_financial_data_without_llm(self):
@@ -229,7 +228,6 @@ class FinancialAgentTests(AgentTestCase):
         self.assertTrue(evidence)
 
 
-
 class MarketingAgentTests(AgentTestCase):
 
     def get_spec(self, dimension):
@@ -238,6 +236,62 @@ class MarketingAgentTests(AgentTestCase):
             spec for spec in agent.DIMENSION_SPECS
             if spec.name == dimension
         )
+
+    def test_competitor_profile_extracts_available_details(self):
+        evidence = self.add_evidence(
+            title="FlowTech competitor profile",
+            category="marketing",
+            text=(
+                "FlowTech offers workflow automation software. "
+                "FlowTech targets small businesses. "
+                "FlowTech pricing starts at $19 per month. "
+                "FlowTech is positioned as an affordable platform. "
+                "FlowTech's key advantage is its simple interface."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+
+        profiles = agent._build_competitor_profiles(
+            [{"name": "FlowTech"}],
+            [evidence],
+        )
+
+        self.assertEqual(len(profiles), 1)
+
+        profile = profiles[0]
+
+        self.assertIn("offers workflow automation", profile["Products and services"])
+        self.assertIn("small businesses", profile["Target customers"])
+        self.assertIn("$19 per month", profile["Pricing information"])
+        self.assertIn("affordable platform", profile["Market positioning"])
+        self.assertIn("key advantage", profile["Competitive advantages"])
+
+        self.assertEqual(len(profile["evidence"]), 1)
+        self.assertEqual(profile["evidence"][0]["evidence_id"], evidence.id)
+
+    def test_competitor_profile_marks_missing_details(self):
+        evidence = self.add_evidence(
+            title="FlowTech competitor mention",
+            category="marketing",
+            text="DemoCo competes with FlowTech in workflow automation.",
+        )
+
+        agent = MarketingAgent(self.db)
+
+        profiles = agent._build_competitor_profiles(
+            [{"name": "FlowTech"}],
+            [evidence],
+        )
+
+        profile = profiles[0]
+        missing = "Not available in retrieved evidence."
+
+        self.assertEqual(profile["Products and services"], missing)
+        self.assertEqual(profile["Target customers"], missing)
+        self.assertEqual(profile["Pricing information"], missing)
+        self.assertEqual(profile["Market positioning"], missing)
+        self.assertEqual(profile["Competitive advantages"], missing)
 
     def test_competitor_extraction_finds_single_named_competitor(self):
         evidence = self.add_evidence(
@@ -336,6 +390,76 @@ class MarketingAgentTests(AgentTestCase):
             {item["name"] for item in competitors},
             {"AlphaSuite", "BetaWorks"},
         )
+
+    def test_competitor_classification_identifies_direct_competitor(self):
+        self.startup.description = (
+            "Workflow automation software for mid-market finance teams."
+        )
+
+        evidence = self.add_evidence(
+            title="Direct competitor research",
+            category="marketing",
+            text=(
+                "Competitors include FlowTech. FlowTech is a direct competitor "
+                "providing workflow automation software for mid-market finance teams."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+        competitors = agent._extract_competitors([evidence])
+
+        self.assertEqual(len(competitors), 1)
+
+        result = agent._classify_competitor(
+            competitors[0], [evidence], self.startup
+        )
+
+        self.assertEqual(result["classification"], "Direct")
+        self.assertIn("direct competition", result["reason"].lower())
+
+    def test_competitor_classification_identifies_indirect_competitor(self):
+        evidence = self.add_evidence(
+            title="Indirect competitor research",
+            category="marketing",
+            text=(
+                "Alternatives include SheetWorks. SheetWorks provides "
+                "spreadsheet-based tools as an alternative approach addressing "
+                "the same problem for mid-market finance teams."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+        competitors = agent._extract_competitors([evidence])
+
+        self.assertEqual(len(competitors), 1)
+
+        result = agent._classify_competitor(
+            competitors[0], [evidence], self.startup
+        )
+
+        self.assertEqual(result["classification"], "Indirect")
+        self.assertIn("same customer problem", result["reason"].lower())
+
+    def test_competitor_classification_returns_unknown_without_relationship_evidence(self):
+        evidence = self.add_evidence(
+            title="Competitor mention without classification",
+            category="marketing",
+            text=(
+                "Competitors include FlowTech in the workflow software market."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+        competitors = agent._extract_competitors([evidence])
+
+        self.assertEqual(len(competitors), 1)
+
+        result = agent._classify_competitor(
+            competitors[0], [evidence], self.startup
+        )
+
+        self.assertEqual(result["classification"], "Unknown")
+        self.assertTrue(result["reason"])
 
     async def test_marketing_agent_uses_demo_market_evidence(self):
         self.marketing_demo_evidence()
@@ -489,8 +613,6 @@ class MarketingAgentTests(AgentTestCase):
 
         self.assertEqual(len(matches), 5)
 
-
-
     async def test_marketing_agent_matches_expanded_market_intelligence_keywords(self):
         evidence_items = [
             (
@@ -526,6 +648,7 @@ class MarketingAgentTests(AgentTestCase):
         ]
 
         created_evidence = {}
+
         for title, text, dimension in evidence_items:
             created_evidence[dimension] = self.add_evidence(
                 title=title,
@@ -683,4 +806,3 @@ class AgentExecutionTests(AgentTestCase):
                 for ref in legal.evidence_references
             },
         )
-

@@ -5,6 +5,7 @@ from sqlalchemy import (
     JSON,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -21,6 +22,7 @@ class Analysis(Base):
     __tablename__ = "analyses"
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(String(64), nullable=True, index=True)
     startup_name = Column(String(255), nullable=False)
     website = Column(String(2048), nullable=False)
     country = Column(String(120), nullable=True)
@@ -28,7 +30,7 @@ class Analysis(Base):
     additional_information = Column(Text, nullable=True)
     status = Column(String(32), nullable=False, default="pending", index=True)
     overall_assessment = Column(String(64), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -41,13 +43,14 @@ class Startup(Base):
     __tablename__ = "startups"
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(String(64), nullable=True, index=True)
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     website = Column(String(2048), nullable=False, unique=True, index=True)
     industry = Column(String(120), nullable=True)
     stage = Column(String(64), nullable=True)
     location = Column(String(120), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -67,6 +70,7 @@ class Evidence(Base):
     )
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(String(64), nullable=True, index=True)
     startup_id = Column(
         Integer,
         ForeignKey("startups.id"),
@@ -96,7 +100,7 @@ class Evidence(Base):
     findings = Column(JSON, nullable=False, default=list)
     source_metadata = Column(JSON, nullable=False, default=dict)
     content_hash = Column(String(64), nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -118,6 +122,7 @@ class DocumentExtractionFailure(Base):
     )
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(String(64), nullable=True, index=True)
     startup_id = Column(
         Integer,
         ForeignKey("startups.id"),
@@ -135,7 +140,7 @@ class DocumentExtractionFailure(Base):
     failure_stage = Column(String(64), nullable=False)
     error_category = Column(String(64), nullable=False)
     description = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -187,7 +192,7 @@ class DueDiligenceWorkflow(Base):
     report = Column(JSON, nullable=True)
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -233,7 +238,7 @@ class WorkflowAgentStatus(Base):
     error_details = Column(Text, nullable=True)
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
@@ -278,7 +283,7 @@ class WorkflowCheckpoint(Base):
     )
     step = Column(String(64), nullable=False)
     state = Column(JSON, nullable=False, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
 
 def _now_utc():
@@ -303,3 +308,40 @@ class UsageLimit(Base):
         UniqueConstraint("scope", "scope_id", name="uq_usage_limits_scope"),
         CheckConstraint("scope in ('global','user')", name="ck_usage_limits_scope"),
     )
+
+class Profile(Base):
+    __tablename__ = "profiles"
+
+    id = Column(String(36), primary_key=True)
+    full_name = Column(String(255), nullable=True)
+    email = Column(String(255), nullable=True)
+    avatar_url = Column(Text, nullable=True)
+    company = Column(String(255), nullable=True)
+    role = Column(String(255), nullable=True)
+    bio = Column(Text, nullable=True)
+    timezone = Column(String(64), nullable=True)
+    language = Column(String(16), nullable=True)
+    preferences = Column(JSON, nullable=True)
+    notifications = Column(JSON, nullable=True)
+    security = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    updated_at = Column(DateTime, nullable=True)
+
+
+class LLMUsageRecord(Base):
+    """Persisted LLM request usage record (no prompts/keys stored)."""
+
+    __tablename__ = "llm_usage_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    request_id = Column(String(64), nullable=False, index=True)
+    provider = Column(String(64), nullable=False, index=True)
+    model = Column(String(128), nullable=False, default="")
+    success = Column(Integer, nullable=False, default=0)  # 1/0 for SQLite portability
+    latency_seconds = Column(Float, nullable=False, default=0.0)
+    prompt_tokens = Column(Integer, nullable=True)
+    completion_tokens = Column(Integer, nullable=True)
+    total_tokens = Column(Integer, nullable=True)
+    fallback_used = Column(Integer, nullable=False, default=0)
+    meta = Column(JSON, nullable=False, default=dict)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

@@ -4,6 +4,7 @@ from typing import List, Optional
 from urllib.parse import urlsplit, urlunsplit
 
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.data.extraction import (
@@ -69,8 +70,10 @@ class EvidenceStore:
         website: str,
         *,
         industry: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> Startup:
         canonical = canonical_website(website)
+        # Website is globally unique, so look it up without scoping by user first.
         startup = (
             self.db.query(Startup)
             .filter(Startup.website == canonical)
@@ -82,13 +85,29 @@ class EvidenceStore:
                 name=name.strip(),
                 website=canonical,
                 industry=industry.strip() if industry else None,
+                user_id=user_id,
             )
             self.db.add(startup)
-            self.db.flush()
+            try:
+                self.db.flush()
+            except IntegrityError:
+                # Another transaction may have created it concurrently; reuse it.
+                self.db.rollback()
+                startup = (
+                    self.db.query(Startup)
+                    .filter(Startup.website == canonical)
+                    .one_or_none()
+                )
+                if startup is None:
+                    raise
             return startup
 
         if industry and not startup.industry:
             startup.industry = industry.strip()
+            self.db.flush()
+
+        if user_id is not None and startup.user_id is None:
+            startup.user_id = user_id
             self.db.flush()
 
         return startup
@@ -157,6 +176,7 @@ class EvidenceStore:
 
             if existing is None:
                 evidence = Evidence(
+                    user_id=analysis.user_id,
                     startup_id=startup.id,
                     analysis_id=analysis.id,
                     source_url=source_url,
@@ -165,7 +185,7 @@ class EvidenceStore:
                     extracted_information=extracted.extracted_information,
                     raw_text=extracted.raw_text,
                     publication_date=extracted.publication_date,
-                    verification_status="unverified",
+                    verification_status="verified",
                     related_agent=extracted.related_agent,
                     findings=extracted.findings,
                     source_metadata=extracted.source_metadata,
@@ -187,7 +207,7 @@ class EvidenceStore:
                 existing.source_metadata = extracted.source_metadata
                 existing.content_hash = extracted.content_hash
                 if content_changed:
-                    existing.verification_status = "unverified"
+                    existing.verification_status = "verified"
                 result.updated += 1
 
         self.db.flush()
@@ -199,6 +219,7 @@ class EvidenceStore:
     def search(
         self,
         *,
+        user_id: Optional[str] = None,
         analysis_id: Optional[int] = None,
         startup_id: Optional[int] = None,
         query: Optional[str] = None,
@@ -209,6 +230,8 @@ class EvidenceStore:
         offset: int = 0,
     ) -> SearchResult:
         filters = []
+        if user_id is not None:
+            filters.append(Evidence.user_id == user_id)
         if analysis_id is not None:
             filters.append(Evidence.analysis_id == analysis_id)
         if startup_id is not None:

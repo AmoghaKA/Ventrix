@@ -1,5 +1,53 @@
+import { supabase } from "./supabase";
+
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+
+let analysesCache: { data: AnalysisRecord[]; fetchedAt: number } | null = null;
+let analysesPromise: Promise<AnalysisRecord[]> | null = null;
+const ANALYSES_CACHE_TTL = 5_000;
+
+export function invalidateAnalysesCache() {
+  analysesCache = null;
+  analysesPromise = null;
+}
+
+let cachedToken: string | null = null;
+let tokenExpiresAt = 0;
+let tokenPromise: Promise<string | null> | null = null;
+
+supabase.auth.onAuthStateChange(() => {
+  cachedToken = null;
+  tokenExpiresAt = 0;
+  tokenPromise = null;
+});
+
+async function getAccessToken(): Promise<string | null> {
+  const now = Date.now();
+  if (cachedToken && now < tokenExpiresAt) return cachedToken;
+  if (tokenPromise) return tokenPromise;
+
+  tokenPromise = (async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token ?? null;
+      const expiresAt = (data.session?.expires_at ?? 0) * 1000;
+      cachedToken = token;
+      tokenExpiresAt = expiresAt
+        ? Math.min(expiresAt - 60_000, Date.now() + 5 * 60_000)
+        : Date.now() + 60_000;
+      return token;
+    } catch {
+      cachedToken = null;
+      tokenExpiresAt = 0;
+      return null;
+    } finally {
+      tokenPromise = null;
+    }
+  })();
+
+  return tokenPromise;
+}
 
 export interface AnalysisSubmission {
   startup_name: string;
@@ -55,6 +103,11 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
   }
 
+  const token = await getAccessToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
   const response = await fetch(url, {
     ...options,
     headers,
@@ -71,6 +124,15 @@ export async function apiRequest<T>(
     throw new Error(message);
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return undefined as T;
+  }
+
   return response.json() as Promise<T>;
 }
 
@@ -80,7 +142,14 @@ export function createAnalysis(
   return apiRequest<AnalysisRecord>("/analyses", {
     method: "POST",
     body: JSON.stringify(input),
+  }).then((result) => {
+    invalidateAnalysesCache();
+    return result;
   });
+}
+
+export function deleteAnalysis(analysisId: string | number): Promise<void> {
+  return apiRequest<void>(`/analyses/${analysisId}`, { method: "DELETE" });
 }
 
 export function getAnalysis(
@@ -89,8 +158,25 @@ export function getAnalysis(
   return apiRequest<AnalysisRecord>(`/analyses/${analysisId}`);
 }
 
-export function listAnalyses(): Promise<AnalysisRecord[]> {
-  return apiRequest<AnalysisRecord[]>("/analyses");
+export function listAnalyses(force = false): Promise<AnalysisRecord[]> {
+  const now = Date.now();
+  if (
+    !force &&
+    analysesCache &&
+    now - analysesCache.fetchedAt < ANALYSES_CACHE_TTL
+  ) {
+    return Promise.resolve(analysesCache.data);
+  }
+  if (analysesPromise) return analysesPromise;
+  analysesPromise = apiRequest<AnalysisRecord[]>("/analyses")
+    .then((data) => {
+      analysesCache = { data, fetchedAt: Date.now() };
+      return data;
+    })
+    .finally(() => {
+      analysesPromise = null;
+    });
+  return analysesPromise;
 }
 
 
@@ -272,8 +358,12 @@ export function getReport(
 export async function downloadReportPdf(
   analysisId: string | number
 ): Promise<Blob> {
+  const token = await getAccessToken();
   const response = await fetch(
-    `${API_BASE_URL}/api/v1/analyses/${analysisId}/report/pdf`
+    `${API_BASE_URL}/api/v1/analyses/${analysisId}/report/pdf`,
+    {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }
   );
   if (!response.ok) throw new Error("Report download failed");
   return response.blob();
@@ -341,9 +431,13 @@ export interface SystemUsage {
 }
 
 export async function createStartup(input: StartupSubmission): Promise<Record<string, unknown>> {
+  const token = await getAccessToken();
   const response = await fetch(`${API_BASE_URL}/api/startup`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(input),
   });
   if (!response.ok) throw new Error("Startup creation failed");
@@ -351,9 +445,13 @@ export async function createStartup(input: StartupSubmission): Promise<Record<st
 }
 
 export async function startAnalysis(input: AnalysisSubmission): Promise<AnalysisStartResponse> {
+  const token = await getAccessToken();
   const response = await fetch(`${API_BASE_URL}/api/analysis/start`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(input),
   });
   if (!response.ok) {
@@ -364,11 +462,44 @@ export async function startAnalysis(input: AnalysisSubmission): Promise<Analysis
     } catch {}
     throw new Error(message);
   }
-  return response.json() as Promise<AnalysisStartResponse>;
+  const result = (await response.json()) as AnalysisStartResponse;
+  invalidateAnalysesCache();
+  return result;
 }
 
 export async function getSystemUsage(): Promise<SystemUsage> {
-  const response = await fetch(`${API_BASE_URL}/api/system/usage`);
+  const token = await getAccessToken();
+  const response = await fetch(`${API_BASE_URL}/api/system/usage`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
   if (!response.ok) throw new Error("Failed to load usage");
   return response.json() as Promise<SystemUsage>;
+}
+
+export interface UserProfile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  avatar_url: string | null;
+  company: string | null;
+  role: string | null;
+  bio: string | null;
+  timezone: string | null;
+  language: string | null;
+  preferences: Record<string, unknown> | null;
+  notifications: Record<string, unknown> | null;
+  security: Record<string, unknown> | null;
+}
+
+export function getProfile(): Promise<UserProfile> {
+  return apiRequest<UserProfile>("/profile");
+}
+
+export function updateProfile(
+  data: Partial<Omit<UserProfile, "id">>
+): Promise<UserProfile> {
+  return apiRequest<UserProfile>("/profile", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
 }
