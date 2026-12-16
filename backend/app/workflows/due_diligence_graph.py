@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.controller import ControllerAgent
 from app.db.models import DueDiligenceWorkflow
+from app.services.report_storage import upload_report_pdf_to_supabase
 from app.workflows.status import WorkflowStatus
 
 
@@ -171,12 +172,19 @@ async def _report_node(
 ) -> Dict[str, Any]:
     try:
         updates = await controller.generate_report(state)
+        report_payload = updates.get("report")
         controller.persist_state(
             _state_snapshot(state, updates),
             "completed",
             status=WorkflowStatus.COMPLETED,
-            report=updates.get("report"),
+            report=report_payload,
         )
+        if report_payload:
+            completed_workflow = controller._workflow()
+            upload_report_pdf_to_supabase(
+                report_payload,
+                completed_workflow.analysis_id,
+            )
         return updates
     except Exception as exc:
         error = str(exc)
