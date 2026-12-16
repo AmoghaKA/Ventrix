@@ -3,9 +3,12 @@
 import asyncio
 import unittest
 
+from tests.llm_test_safety import disable_external_llm
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+disable_external_llm()
 
 from app.db.models import Analysis, Evidence, Startup, Base
 from app.workflows.service import create_workflow

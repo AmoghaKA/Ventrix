@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from app.financial import (
     ExtractionStatus,
+    FinancialPeriodType,
     FinancialMetricKey,
     extract_financials,
     normalize_financial_value,
@@ -236,6 +237,148 @@ class FinancialExtractionTests(unittest.TestCase):
         )])
         self.assertEqual(len(result.metrics), 1)
         self.assertEqual(result.metrics[0].normalized_value, Decimal("2000000"))
+
+    def test_extracts_financial_statement_table_values_by_year_and_inherits_context(self):
+        source = evidence(
+            """[Page 42]
+[TABLE CONTEXT] Consolidated statements of income
+USD; in millions. Years ended June 30.
+| Metric | 2026 | 2025 |
+| Revenue | 331,839 | 281,724 |
+| Cost of revenue | 106,374 | 87,000 |
+| Gross profit | 225,465 | 194,724 |
+| Operating income | 155,237 | 128,528 |
+| Net income | 133,749 | 101,832 |
+[END TABLE]""",
+            pages=[42],
+        )
+        source["source_metadata"]["financial_context"] = {
+            "currency_code": "USD", "unit_scale": "million",
+        }
+
+        result = extract_financials([source])
+        revenue = [item for item in result.metrics if item.metric_key == FinancialMetricKey.REVENUE]
+
+        self.assertEqual(len(revenue), 2)
+        self.assertEqual(
+            [(item.fiscal_year, item.normalized_value) for item in revenue],
+            [(2026, Decimal("331839000000")), (2025, Decimal("281724000000"))],
+        )
+        self.assertTrue(all(item.currency_code == "USD" for item in revenue))
+        self.assertTrue(all(item.period_type == FinancialPeriodType.ANNUAL for item in revenue))
+        self.assertTrue(all(item.statement_type.value == "income_statement" for item in revenue))
+        self.assertTrue(all(item.pdf_page_references == [42] for item in revenue))
+        self.assertIn("Revenue | 331,839 | 281,724", revenue[0].supporting_excerpt)
+        self.assertIn("331,839", revenue[0].supporting_excerpt)
+
+    def test_table_rows_with_unidentified_columns_are_not_assigned_periods(self):
+        source = evidence(
+            """[TABLE CONTEXT] Consolidated statements of income, in millions USD
+| Revenue | 100 | 90 | 80 |
+[END TABLE]""",
+        )
+        source["source_metadata"]["financial_context"] = {
+            "currency_code": "USD", "unit_scale": "million",
+        }
+        result = extract_financials([source])
+
+        self.assertEqual(result.metrics, [])
+        self.assertTrue(any(
+            item.metric_key == FinancialMetricKey.REVENUE
+            and "period" in item.reason
+            for item in result.unresolved
+        ))
+
+    def test_extracts_preserved_structured_html_table_cells(self):
+        source = evidence("A public annual report containing financial statements.")
+        source["source_metadata"].update({
+            "financial_context": {"currency_code": "USD", "unit_scale": "million"},
+            "financial_tables": [{
+                "index": 1,
+                "context": "FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA INCOME STATEMENTS (In millions) Year Ended June 30",
+                "row_count": 3,
+                "rows": [
+                    ["Year Ended June 30,", "2026", "", "2025"],
+                    ["Total revenue", "331,839", "", "281,724"],
+                    ["Operating income", "155,237", "", "128,528"],
+                ],
+            }],
+        })
+
+        result = extract_financials([source])
+        revenues = [item for item in result.metrics if item.metric_key == FinancialMetricKey.REVENUE]
+
+        self.assertEqual(len(revenues), 2)
+        self.assertEqual([item.fiscal_year for item in revenues], [2026, 2025])
+        self.assertEqual([item.normalized_value for item in revenues], [
+            Decimal("331839000000"), Decimal("281724000000"),
+        ])
+        self.assertTrue(all(item.currency_code == "USD" for item in revenues))
+        self.assertIn("Total revenue", revenues[0].supporting_excerpt)
+
+    def test_statement_tables_take_precedence_over_rounded_narrative_summaries(self):
+        statement = evidence(
+            "[TABLE CONTEXT] Income statements (In millions) Year Ended June 30\n"
+            "| Year ended | 2026 | 2025 |\n| Total revenue | 331,839 | 281,724 |\n[END TABLE]",
+            evidence_id=51,
+        )
+        statement["source_metadata"]["financial_context"] = {
+            "currency_code": "USD", "unit_scale": "million",
+        }
+        summary = evidence("FY2026 revenue was USD 331.8 billion.", evidence_id=52)
+
+        result = extract_financials([statement, summary])
+        revenues = [item for item in result.metrics if item.metric_key == FinancialMetricKey.REVENUE]
+
+        self.assertEqual(len(revenues), 2)
+        self.assertTrue(all(item.extraction_method == "structured_table" for item in revenues))
+        self.assertEqual({item.source_evidence_id for item in revenues}, {51})
+
+    def test_unqualified_amount_is_not_kept_when_exact_primary_match_has_currency(self):
+        rows = [
+            ["Year Ended June 30,", "2026", "2025"],
+            ["Total revenue", "331,839", "281,724"],
+        ]
+        unqualified = evidence("Annual statement.", evidence_id=61)
+        unqualified["source_metadata"].update({
+            "financial_context": {"unit_scale": "million"},
+            "financial_tables": [{"context": "Income statements (In millions)", "rows": rows}],
+        })
+        qualified = evidence("Official XBRL statement.", evidence_id=62)
+        qualified["source_metadata"].update({
+            "financial_context": {"currency_code": "USD", "unit_scale": "million"},
+            "financial_tables": [{"context": "Income statements (In millions)", "rows": rows}],
+        })
+
+        result = extract_financials([unqualified, qualified])
+        revenues = [item for item in result.metrics if item.metric_key == FinancialMetricKey.REVENUE]
+
+        self.assertEqual(len(revenues), 2)
+        self.assertTrue(all(item.currency_code == "USD" for item in revenues))
+        self.assertEqual({item.source_evidence_id for item in revenues}, {62})
+
+    def test_cash_flow_table_handles_spacer_columns_and_split_parentheses(self):
+        source = evidence("Annual cash flow statement.", evidence_id=71)
+        source["source_metadata"].update({
+            "financial_context": {"currency_code": "USD"},
+            "financial_tables": [{
+                "context": "CASH FLOWS STATEMENTS Year Ended June 30",
+                "rows": [
+                    ["(In millions)", ""],
+                    ["Year Ended June 30,", "2026", "", "2025", "", "2024"],
+                    ["Additions to property and equipment", "", "", "( 115,948", ")", "", "", "( 64,551", ")", "", "", "( 44,477", ")"],
+                ],
+            }],
+        })
+
+        result = extract_financials([source])
+        capex = [item for item in result.metrics if item.metric_key == FinancialMetricKey.CAPITAL_EXPENDITURE]
+
+        self.assertEqual([item.fiscal_year for item in capex], [2026, 2025, 2024])
+        self.assertEqual([item.normalized_value for item in capex], [
+            Decimal("-115948000000"), Decimal("-64551000000"), Decimal("-44477000000"),
+        ])
+        self.assertTrue(all(item.currency_code == "USD" for item in capex))
 
 
 if __name__ == "__main__":

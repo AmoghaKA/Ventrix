@@ -3,6 +3,9 @@
 import unittest
 
 from fastapi.testclient import TestClient
+from tests.llm_test_safety import disable_external_llm
+
+disable_external_llm()
 
 from app.main import app
 
@@ -10,6 +13,8 @@ from app.main import app
 class LLMApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
+        self.client.__enter__()
+        self.addCleanup(self.client.__exit__, None, None, None)
 
     def test_providers_endpoint(self):
         res = self.client.get("/api/llm/providers")

@@ -3,12 +3,16 @@
 import unittest
 from unittest.mock import patch
 
+from tests.llm_test_safety import disable_external_llm
+from app.data.market_research import MarketSnippet
+
+disable_external_llm()
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.data.market_research import MarketSnippet
 from app.db.models import Analysis, Evidence, Startup
 from app.db.session import Base, get_db
 from app.main import app

@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.models import Analysis, Base
 from app.db.session import get_db
+from app.core.config import settings
 from app.main import app
 from fastapi.testclient import TestClient
 
@@ -36,7 +37,8 @@ class UsageLimitTests(unittest.TestCase):
         self.engine.dispose()
 
     def test_analysis_limit_is_enforced(self):
-        for index in range(10):
+        configured_limit = settings.MAX_ANALYSES
+        for index in range(configured_limit):
             response = self.client.post(
                 "/api/v1/analyses",
                 json={
@@ -55,7 +57,10 @@ class UsageLimitTests(unittest.TestCase):
         )
 
         self.assertEqual(blocked.status_code, 403)
-        self.assertIn("Maximum analysis limit", blocked.json()["detail"])
+        self.assertIn(
+            f"Maximum analysis limit of {configured_limit}",
+            blocked.json()["detail"],
+        )
 
 
 if __name__ == "__main__":

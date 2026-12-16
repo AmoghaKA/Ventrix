@@ -135,6 +135,10 @@ class _DocumentParser(HTMLParser):
         self.text_parts: List[str] = []
         self.meta: Dict[str, str] = {}
         self.time_value: Optional[str] = None
+        self.tables: List[Dict[str, object]] = []
+        self._current_table: Optional[Dict[str, object]] = None
+        self._current_row: Optional[List[str]] = None
+        self._current_cell: Optional[List[str]] = None
         self._skip_depth = 0
         self._in_title = False
 
@@ -145,6 +149,18 @@ class _DocumentParser(HTMLParser):
         if tag in _SKIP_TAGS:
             self._skip_depth += 1
             return
+        if tag == "table":
+            table_context = _visible_text(self.text_parts)[-1200:]
+            self._current_table = {
+                "context": table_context,
+                "rows": [],
+            }
+            self.text_parts.append(f"\n[TABLE CONTEXT] {table_context}\n")
+        elif tag == "tr" and self._current_table is not None:
+            self._current_row = []
+        elif tag in {"td", "th"} and self._current_table is not None:
+            self._current_cell = []
+
         if tag == "title":
             self._in_title = True
         elif tag == "meta":
@@ -164,7 +180,10 @@ class _DocumentParser(HTMLParser):
             if value:
                 self.time_value = value
 
-        if tag in _BLOCK_TAGS:
+        if tag in _BLOCK_TAGS and not (
+            self._current_table is not None
+            and tag in {"table", "tr", "td", "th"}
+        ):
             self.text_parts.append("\n")
 
     def handle_startendtag(self, tag: str, attrs) -> None:
@@ -176,9 +195,28 @@ class _DocumentParser(HTMLParser):
         if tag in _SKIP_TAGS:
             self._skip_depth = max(0, self._skip_depth - 1)
             return
+        if tag in {"td", "th"} and self._current_cell is not None:
+            cell = _collapse_whitespace(" ".join(self._current_cell))
+            if self._current_row is not None:
+                self._current_row.append(cell)
+            self._current_cell = None
+        elif tag == "tr" and self._current_row is not None:
+            row = self._current_row
+            self._current_row = None
+            if self._current_table is not None:
+                self._current_table["rows"].append(row)
+            if any(row):
+                self.text_parts.append("\n| " + " | ".join(row) + " |\n")
+        elif tag == "table" and self._current_table is not None:
+            self.tables.append(self._current_table)
+            self._current_table = None
+            self.text_parts.append("\n[END TABLE]\n")
         if tag == "title":
             self._in_title = False
-        if tag in _BLOCK_TAGS:
+        if tag in _BLOCK_TAGS and not (
+            self._current_table is not None
+            and tag in {"table", "tr", "td", "th"}
+        ):
             self.text_parts.append("\n")
 
     def handle_data(self, data: str) -> None:
@@ -187,15 +225,18 @@ class _DocumentParser(HTMLParser):
         if self._in_title:
             self.title_parts.append(data)
             return
+        if self._current_cell is not None:
+            self._current_cell.append(data)
+            return
         self.text_parts.append(data)
 
 
 def extract_source_detailed(
     source: RetrievedSource,
     *,
-    max_document_bytes: int = 2_000_000,
-    max_pdf_pages: int = 100,
-    max_extracted_characters: int = 200_000,
+    max_document_bytes: int = 12_000_000,
+    max_pdf_pages: int = 250,
+    max_extracted_characters: int = 500_000,
 ) -> ExtractionResult:
     """Extract a supported source or return a structured safe failure.
 
@@ -216,7 +257,10 @@ def extract_source_detailed(
             error_category="document_too_large",
             description="The document exceeds the configured extraction size limit.",
         )
-    return _extract_html_source(source)
+    return _extract_html_source(
+        source,
+        max_extracted_characters=max_extracted_characters,
+    )
 
 
 def extract_source(source: RetrievedSource) -> Optional[ExtractedEvidence]:
@@ -307,7 +351,13 @@ def _extract_pdf_source(
         page_references: List[int] = []
         extracted_size = 0
         for page_number, page in enumerate(reader.pages, start=1):
-            page_text = _collapse_whitespace(page.extract_text() or "")
+            try:
+                layout_text = page.extract_text(extraction_mode="layout") or ""
+            except (TypeError, ValueError):
+                layout_text = page.extract_text() or ""
+            page_text = "\n".join(
+                line.rstrip() for line in layout_text.splitlines()
+            ).strip()
             if not page_text:
                 continue
             extracted_size += len(page_text)
@@ -349,6 +399,9 @@ def _extract_pdf_source(
         information = _build_extracted_information(title, "", excerpt)
         source_metadata: Dict[str, object] = {
             "final_url": source.final_url,
+            "source_url": source.url,
+            "discovered_from": source.parent_url,
+            "discovery_link_text": source.link_text,
             "content_type": source.content_type,
             "from_cache": source.from_cache,
             "document_type": "pdf",
@@ -357,6 +410,7 @@ def _extract_pdf_source(
             "page_references": page_references,
             "extraction_method": "pypdf_text",
             "word_count": len(raw_text.split()),
+            "financial_context": _financial_context(title, raw_text),
         }
         if metadata and metadata.author:
             source_metadata["document_author"] = str(metadata.author)[:512]
@@ -370,7 +424,7 @@ def _extract_pdf_source(
             source_title=title[:512],
             source_category=category,
             extracted_information=information,
-            raw_text=raw_text[:20_000],
+            raw_text=raw_text[:max_extracted_characters],
             publication_date=None,
             related_agent=_CATEGORY_AGENTS[category],
             findings=[
@@ -395,6 +449,8 @@ def _extract_pdf_source(
 
 def _extract_html_source(
     source: RetrievedSource,
+    *,
+    max_extracted_characters: int = 500_000,
 ) -> Union[ExtractedEvidence, ExtractionFailure]:
     parser = _DocumentParser()
     try:
@@ -423,6 +479,10 @@ def _extract_html_source(
 
     raw_text = _visible_text(parser.text_parts)
     publication_date = _publication_date(parser.meta, parser.time_value)
+    financial_context = _financial_context(title, raw_text)
+    xbrl_currency = _xbrl_currency(source.content)
+    if xbrl_currency:
+        financial_context.setdefault("currency_code", xbrl_currency)
 
     excerpt = _excerpt(raw_text, description)
     if not description and not excerpt and len(raw_text) < 120:
@@ -452,10 +512,15 @@ def _extract_html_source(
 
     metadata: Dict[str, object] = {
         "final_url": source.final_url,
+        "source_url": source.url,
+        "discovered_from": source.parent_url,
+        "discovery_link_text": source.link_text,
         "content_type": source.content_type,
         "from_cache": source.from_cache,
         "word_count": len(raw_text.split()),
         "extraction_method": "deterministic_html",
+        "financial_context": financial_context,
+        "financial_tables": _financial_table_metadata(parser.tables),
     }
     if description:
         metadata["description"] = description
@@ -465,7 +530,7 @@ def _extract_html_source(
         source_title=source_title[:512],
         source_category=category,
         extracted_information=extracted_information,
-        raw_text=raw_text[:20_000],
+        raw_text=raw_text[:max_extracted_characters],
         publication_date=publication_date,
         related_agent=_CATEGORY_AGENTS[category],
         findings=findings,
@@ -474,6 +539,114 @@ def _extract_html_source(
             source.content.encode("utf-8")
         ).hexdigest(),
     )
+
+
+def _financial_context(title: str, text: str) -> Dict[str, object]:
+    """Read explicit document-wide currency, scale and reporting-year context."""
+    sample = f"{title}\n{text[:200_000]}"
+    result: Dict[str, object] = {}
+    currency = re.search(
+        r"\b(?:USD|U\.S\. dollars?|US dollars?|United States dollars?)\b",
+        sample[:12_000],
+        re.IGNORECASE,
+    )
+    if currency:
+        result["currency_code"] = "USD"
+    scale = re.search(
+        r"\b(?:all amounts? (?:are )?)?in\s+(thousands?|millions?|billions?)\b",
+        sample[:12_000],
+        re.IGNORECASE,
+    )
+    if scale:
+        result["unit_scale"] = scale.group(1).lower().rstrip("s")
+    years = sorted({int(value) for value in re.findall(r"\b(20\d{2})\b", sample)})
+    if years:
+        result["fiscal_years"] = years[-5:]
+    return result
+
+
+def _xbrl_currency(document: str) -> Optional[str]:
+    """Return a currency only when a non-ratio XBRL unit is used by facts."""
+    declarations = re.findall(
+        r"<(?:[A-Za-z0-9_]+:)?unit\b([^>]*)>(.*?)</(?:[A-Za-z0-9_]+:)?unit\s*>",
+        document,
+        re.IGNORECASE | re.DOTALL,
+    )
+    used_units = {
+        unit_id.casefold() for unit_id in re.findall(
+            r"\bunitref\s*=\s*['\"]([^'\"]+)['\"]",
+            document,
+            re.IGNORECASE,
+        )
+    }
+    currencies = set()
+    for attributes, body in declarations:
+        if re.search(r"<(?:[A-Za-z0-9_]+:)?divide\b", body, re.I):
+            continue
+        unit_id_match = re.search(r"\bid\s*=\s*['\"]([^'\"]+)['\"]", attributes, re.I)
+        measure = re.search(r"iso4217:([A-Z]{3})", body, re.I)
+        if unit_id_match and measure and unit_id_match.group(1).casefold() in used_units:
+            currencies.add(measure.group(1).upper())
+    if "USD" in currencies:
+        return "USD"
+    return next(iter(currencies)) if len(currencies) == 1 else None
+
+
+def _financial_table_metadata(tables: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    """Retain bounded HTML table cells so values stay aligned with headers.
+
+    The rendered text remains useful evidence, while these bounded rows let
+    deterministic extraction distinguish spacer columns and preserve original
+    table column positions without relying on whitespace reconstruction.
+    """
+    candidates = []
+    for index, table in enumerate(tables, start=1):
+        rows = table.get("rows", [])
+        if not isinstance(rows, list) or not rows:
+            continue
+        context = _collapse_whitespace(str(table.get("context", "")))[:1200]
+        row_labels = " ".join(
+            str(row[0]) for row in rows[:100]
+            if isinstance(row, list) and row
+        ).casefold()
+        hint = f"{context} {row_labels}".casefold()
+        score = sum(term in hint for term in (
+            "income statement", "income statements", "balance sheet", "balance sheets",
+            "cash flow", "cash flows", "financial statements", "total revenue",
+            "total assets", "total liabilities", "operating activities",
+        ))
+        candidates.append((score, index, context, rows))
+
+    # Preserve high-value statement tables first; retain original index for
+    # source traceability. A single metadata budget bounds database storage.
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    remaining = 300_000
+    output: List[Dict[str, object]] = []
+    for _, index, context, rows in candidates:
+        if remaining <= 0:
+            break
+        kept_rows = []
+        table_chars = 0
+        for row in rows[:250]:
+            if not isinstance(row, list):
+                continue
+            kept = [_collapse_whitespace(str(cell))[:256] for cell in row[:24]]
+            row_chars = sum(len(cell) for cell in kept) + len(kept) * 3
+            if table_chars + row_chars > min(60_000, remaining):
+                break
+            kept_rows.append(kept)
+            table_chars += row_chars
+        if not kept_rows:
+            continue
+        output.append({
+            "index": index,
+            "context": context,
+            "row_count": len(rows),
+            "rows": kept_rows,
+        })
+        remaining -= table_chars + len(context)
+    output.sort(key=lambda table: int(table["index"]))
+    return output
 
 
 def _visible_text(parts: List[str]) -> str:

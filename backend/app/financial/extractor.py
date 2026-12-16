@@ -10,6 +10,7 @@ from app.financial.models import (
     ExtractionStatus,
     FinancialMetric,
     FinancialMetricKey,
+    FinancialPeriodType,
     NormalizedFinancialValue,
     StatementType,
     UnresolvedFinancialFact,
@@ -26,22 +27,30 @@ class _MetricSpec:
 
 _SPECS = (
     _MetricSpec(FinancialMetricKey.CASH_AND_EQUIVALENTS, ("cash and cash equivalents", "cash equivalents", "cash balance"), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.SHORT_TERM_INVESTMENTS, ("short-term investments", "short term investments", "current investments"), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.SHAREHOLDERS_EQUITY, ("total stockholders' equity", "total shareholders' equity"), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.CURRENT_LIABILITIES, ("total current liabilities",), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.CURRENT_ASSETS, ("total current assets",), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.OPERATING_CASH_FLOW, ("net cash from operations",), StatementType.CASH_FLOW_STATEMENT),
     _MetricSpec(FinancialMetricKey.SHAREHOLDERS_EQUITY, ("shareholders' equity", "shareholders’ equity", "stockholders' equity", "total equity"), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.CURRENT_LIABILITIES, ("current liabilities",), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.TOTAL_LIABILITIES, ("total liabilities", "liabilities"), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.CURRENT_ASSETS, ("current assets",), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.TOTAL_ASSETS, ("total assets", "assets"), StatementType.BALANCE_SHEET),
-    _MetricSpec(FinancialMetricKey.SHORT_TERM_DEBT, ("short-term debt", "short term debt", "current debt"), StatementType.BALANCE_SHEET),
+    _MetricSpec(FinancialMetricKey.SHORT_TERM_DEBT, ("short-term debt", "short term debt", "current debt", "current portion of long-term debt"), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.LONG_TERM_DEBT, ("long-term debt", "long term debt", "non-current debt"), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.TOTAL_DEBT, ("total debt", "total borrowings"), StatementType.BALANCE_SHEET),
     _MetricSpec(FinancialMetricKey.OPERATING_CASH_FLOW, ("cash flow from operating activities", "operating cash flow", "net cash from operating activities"), StatementType.CASH_FLOW_STATEMENT),
     _MetricSpec(FinancialMetricKey.INVESTING_CASH_FLOW, ("cash flow from investing activities", "investing cash flow", "net cash from investing activities"), StatementType.CASH_FLOW_STATEMENT),
     _MetricSpec(FinancialMetricKey.FINANCING_CASH_FLOW, ("cash flow from financing activities", "financing cash flow", "net cash from financing activities"), StatementType.CASH_FLOW_STATEMENT),
-    _MetricSpec(FinancialMetricKey.CAPITAL_EXPENDITURE, ("capital expenditures", "capital expenditure", "capex"), StatementType.CASH_FLOW_STATEMENT),
+    _MetricSpec(FinancialMetricKey.CAPITAL_EXPENDITURE, ("capital expenditures", "capital expenditure", "additions to property and equipment", "purchases of property and equipment", "capex"), StatementType.CASH_FLOW_STATEMENT),
     _MetricSpec(FinancialMetricKey.FREE_CASH_FLOW, ("free cash flow",), StatementType.CASH_FLOW_STATEMENT),
-    _MetricSpec(FinancialMetricKey.COST_OF_REVENUE, ("cost of revenue", "cost of sales", "cost of goods sold", "cogs"), StatementType.INCOME_STATEMENT),
-    _MetricSpec(FinancialMetricKey.GROSS_PROFIT, ("gross profit",), StatementType.INCOME_STATEMENT),
+    _MetricSpec(FinancialMetricKey.COST_OF_REVENUE, ("total cost of revenue", "cost of revenue", "cost of sales", "cost of goods sold", "cogs"), StatementType.INCOME_STATEMENT),
+    _MetricSpec(FinancialMetricKey.GROSS_PROFIT, ("gross profit", "gross margin"), StatementType.INCOME_STATEMENT),
     _MetricSpec(FinancialMetricKey.OPERATING_EXPENSES, ("operating expenses", "operating costs", "opex"), StatementType.INCOME_STATEMENT),
+    _MetricSpec(FinancialMetricKey.RESEARCH_AND_DEVELOPMENT_EXPENSES, ("research and development", "research and development expenses", "research and development expense"), StatementType.INCOME_STATEMENT),
+    _MetricSpec(FinancialMetricKey.SALES_AND_MARKETING_EXPENSES, ("sales and marketing", "sales and marketing expenses", "sales and marketing expense"), StatementType.INCOME_STATEMENT),
+    _MetricSpec(FinancialMetricKey.GENERAL_AND_ADMINISTRATIVE_EXPENSES, ("general and administrative", "general and administrative expenses", "general and administrative expense"), StatementType.INCOME_STATEMENT),
     _MetricSpec(FinancialMetricKey.OPERATING_INCOME, ("operating income", "income from operations", "operating profit"), StatementType.INCOME_STATEMENT),
     _MetricSpec(FinancialMetricKey.NET_INCOME, ("net income", "net profit", "profit after tax"), StatementType.INCOME_STATEMENT),
     _MetricSpec(FinancialMetricKey.NET_LOSS, ("net loss", "loss for the period", "loss for the year"), StatementType.INCOME_STATEMENT),
@@ -83,6 +92,8 @@ class _EvidenceContext:
     evidence: EvidenceInput
     text: str
     page_references: List[int] = field(default_factory=list)
+    document_context: Dict[str, Any] = field(default_factory=dict)
+    financial_tables: List[Dict[str, Any]] = field(default_factory=list)
 
 
 def extract_financials(evidence_records: Iterable[Any]) -> FinancialExtractionResult:
@@ -95,25 +106,293 @@ def extract_financials(evidence_records: Iterable[Any]) -> FinancialExtractionRe
         text = evidence.raw_text.strip() or evidence.extracted_information.strip()
         if not text:
             continue
+        source_metadata = evidence.source_metadata if isinstance(evidence.source_metadata, dict) else {}
+        financial_tables = source_metadata.get("financial_tables", [])
         context = _EvidenceContext(
             evidence=evidence,
             text=text,
             page_references=_page_references(evidence.source_metadata),
+            document_context=source_metadata.get("financial_context", {}),
+            financial_tables=financial_tables if isinstance(financial_tables, list) else [],
         )
-        _extract_statement_metrics(context, result)
+        table_keys = _extract_table_metrics(context, result)
+        _extract_statement_metrics(context, result, exclude_keys=table_keys)
         _extract_funding(context, result)
+    structured_keys = {
+        metric.metric_key for metric in result.metrics
+        if metric.extraction_method == "structured_table"
+    }
+    if structured_keys:
+        # Detailed statement rows take precedence over narrative summaries for
+        # the same metric; retain all structured sources and their provenance.
+        result.metrics = [
+            metric for metric in result.metrics
+            if metric.metric_key not in structured_keys
+            or metric.extraction_method == "structured_table"
+        ]
+    explicit_currencies: Dict[tuple, set[str]] = {}
+    for metric in result.metrics:
+        if metric.currency_code and metric.normalized_value is not None:
+            fact = _metric_fact_identity(metric)
+            explicit_currencies.setdefault(fact, set()).add(metric.currency_code.upper())
+    if explicit_currencies:
+        # If independent primary sources report the identical metric, period,
+        # and amount, retain the copy carrying an explicit source currency.
+        # This does not infer a currency for a lone unqualified dollar value.
+        result.metrics = [
+            metric for metric in result.metrics
+            if metric.currency_code is not None
+            or not explicit_currencies.get(_metric_fact_identity(metric))
+        ]
     found_keys = {metric.metric_key for metric in result.metrics}
     found_keys.update(fact.metric_key for fact in result.unresolved if fact.metric_key is not None)
     result.missing_metrics = [key for key in FinancialMetricKey if key not in found_keys]
     return result
 
 
-def _extract_statement_metrics(context: _EvidenceContext, result: FinancialExtractionResult) -> None:
+def _extract_table_metrics(
+    context: _EvidenceContext,
+    result: FinancialExtractionResult,
+) -> set[FinancialMetricKey]:
+    """Extract labelled statement rows while retaining their column context."""
+    table_context = ""
+    rows: List[tuple[str, List[str]]] = []
+    in_table = False
+    found: set[FinancialMetricKey] = set()
+
+    def process_table() -> None:
+        nonlocal rows, table_context
+        if not rows:
+            return
+        statement_text = table_context.casefold()
+        statement = _statement_type(statement_text)
+        if statement is None:
+            rows = []
+            return
+        period_type = (
+            FinancialPeriodType.POINT_IN_TIME
+            if statement == StatementType.BALANCE_SHEET
+            else FinancialPeriodType.ANNUAL
+        )
+        table_header_context = table_context + " " + " ".join(
+            line for line, _ in rows[:6]
+        )
+        currency_code, unit_scale = _table_units(context.document_context, table_header_context)
+        year_columns: Dict[int, int] = {}
+        header_row_index = None
+        for row_index, (line, cells) in enumerate(rows[:8]):
+            years = [
+                re.search(r"\b(19\d{2}|20\d{2})\b", cell)
+                for cell in cells
+            ]
+            present = [(index, int(match.group(1))) for index, match in enumerate(years) if match]
+            if len(present) >= 2:
+                year_columns = dict(present)
+                header_row_index = row_index
+                break
+        if not year_columns:
+            context_years = [int(item) for item in re.findall(r"\b(?:FY\s*)?(19\d{2}|20\d{2})\b", table_context, re.I)]
+            context_years = list(dict.fromkeys(context_years))
+            if len(context_years) == 1:
+                year_columns = {-1: context_years[0]}
+
+        for row_index, (line, cells) in enumerate(rows):
+            if not cells:
+                continue
+            label = _clean_table_label(cells[0])
+            spec = _table_spec(label)
+            if spec is None or spec.statement != statement:
+                continue
+            values: List[tuple[Any, str]] = []
+            if header_row_index is not None and row_index <= header_row_index:
+                continue
+            for cell_index, cell in enumerate(cells[1:], start=1):
+                candidate = cell.strip()
+                if candidate in {"", "(", ")"}:
+                    continue
+                if candidate == "$" and cell_index + 1 < len(cells) - 1:
+                    continue
+                if cell_index > 1 and cells[cell_index - 1].strip() == "(":
+                    candidate = f"({candidate})"
+                elif cell_index > 1 and cells[cell_index - 1].strip() == "$":
+                    candidate = f"$ {candidate}"
+                elif (candidate.startswith("(") and cell_index + 1 < len(cells)
+                      and cells[cell_index + 1].strip() == ")"):
+                    candidate = f"{candidate})"
+                parsed = normalize_financial_value(
+                    candidate,
+                    default_currency_code=currency_code,
+                    default_unit_scale=unit_scale,
+                )
+                if parsed is not None and parsed.normalized_unit == "currency":
+                    values.append((parsed, candidate))
+            if not values:
+                continue
+            ordered_years = [year for _, year in sorted(year_columns.items())]
+            if not ordered_years and len(values) == 1:
+                ordered_years = [-1]
+            if len(ordered_years) != len(values):
+                result.unresolved.append(_unresolved(
+                    context,
+                    spec.key,
+                    "multiple statement values are present but their reporting-period columns are not identifiable",
+                    _clean_excerpt(line),
+                    _pages_for_excerpt(context, line),
+                ))
+                continue
+            for year, (parsed, original) in zip(ordered_years, values):
+                period: Dict[str, Any] = {"period_type": period_type}
+                if year > 0:
+                    period["fiscal_year"] = year
+                    period["reporting_period_label"] = (
+                        f"As of June 30, {year}"
+                        if period_type == FinancialPeriodType.POINT_IN_TIME
+                        else f"FY{year}"
+                    )
+                    if re.search(r"June\s+30|Jun\.?\s+30", table_header_context, re.I):
+                        period["period_end_date"] = date(year, 6, 30)
+                        if period_type == FinancialPeriodType.ANNUAL:
+                            period["period_start_date"] = date(year - 1, 7, 1)
+                # Lead with the exact structured row so the cited excerpt always
+                # contains the label and value being asserted. The trailing
+                # context adds the statement heading and units without allowing
+                # unrelated text after a long table to displace the row.
+                excerpt = _clean_excerpt(f"{line} | {table_context[:350]}")
+                metric = _metric(
+                    context,
+                    spec,
+                    label,
+                    parsed,
+                    excerpt,
+                    _pages_for_excerpt(context, line),
+                    period,
+                    "actual",
+                    extraction_method="structured_table",
+                )
+                result.metrics.append(metric)
+                found.add(spec.key)
+        rows = []
+
+    table_text = context.text
+    if context.financial_tables:
+        blocks = []
+        for table in context.financial_tables:
+            if not isinstance(table, dict) or not isinstance(table.get("rows"), list):
+                continue
+            table_context_value = str(table.get("context", ""))[:1200]
+            lines = [f"[TABLE CONTEXT] {table_context_value}"]
+            for row in table["rows"]:
+                if isinstance(row, list):
+                    cells = [str(cell).replace("|", " ")[:256] for cell in row[:24]]
+                    lines.append("| " + " | ".join(cells) + " |")
+            lines.append("[END TABLE]")
+            blocks.append("\n".join(lines))
+        if blocks:
+            table_text = "\n".join(blocks)
+
+    for line in table_text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[TABLE CONTEXT]"):
+            if in_table:
+                process_table()
+            in_table = True
+            table_context = stripped[len("[TABLE CONTEXT]"):].strip()
+            rows = []
+        elif in_table and stripped == "[END TABLE]":
+            process_table()
+            in_table = False
+        elif in_table and stripped.startswith("|") and stripped.endswith("|"):
+            cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+            rows.append((stripped, cells))
+        elif in_table and stripped and not stripped.startswith("[Page "):
+            table_context += " " + stripped[:300]
+    if in_table:
+        process_table()
+    return found
+
+
+def _statement_type(context: str) -> Optional[StatementType]:
+    heading = re.compile(
+        r"comprehensive\s+income\s+statements?|balance\s+sheets?|"
+        r"(?:statements?\s+of\s+)?cash\s+flows?|"
+        r"statements?\s+of\s+(?:income|operations)|income\s+statements?",
+        re.I,
+    )
+    matches = list(heading.finditer(context))
+    if not matches:
+        return None
+    latest = matches[-1].group(0).casefold()
+    # Comprehensive income statements are separate primary statements; their
+    # repeated net-income rows must not compete with the income statement.
+    if latest.startswith("comprehensive"):
+        return None
+    if "balance" in latest:
+        return StatementType.BALANCE_SHEET
+    if "cash" in latest:
+        return StatementType.CASH_FLOW_STATEMENT
+    return StatementType.INCOME_STATEMENT
+
+
+def _table_units(
+    document_context: Dict[str, Any],
+    table_context: str,
+) -> tuple[Optional[str], Optional[str]]:
+    currency = document_context.get("currency_code") if isinstance(document_context, dict) else None
+    code = re.search(r"\b(USD|EUR|GBP|INR|CAD|AUD|JPY|CNY|CHF)\b|U\.S\. dollars?|US dollars?", table_context, re.I)
+    if code:
+        token = code.group(0).upper()
+        currency = "USD" if token in {"U.S. DOLLARS", "US DOLLARS"} else token
+    scale = document_context.get("unit_scale") if isinstance(document_context, dict) else None
+    scale_match = re.search(r"\b(?:in\s+)?(thousands?|millions?|billions?)\b", table_context, re.I)
+    if scale_match and re.search(r"\b(?:in|amounts?|dollars?)\b", table_context[max(0, scale_match.start()-50):scale_match.end()+30], re.I):
+        scale = scale_match.group(1).lower().rstrip("s")
+    return currency, scale
+
+
+def _clean_table_label(value: str) -> str:
+    value = re.sub(r"\[[^]]+\]", "", value)
+    value = re.sub(r"\s+\d+$", "", value)
+    value = re.sub(r"[’‘`´�]", "'", value)
+    return value.strip().rstrip(":").casefold().replace("’", "'")
+
+
+def _metric_fact_identity(metric: FinancialMetric) -> tuple:
+    if metric.period_start_date or metric.period_end_date:
+        period = (metric.period_start_date, metric.period_end_date, metric.period_type)
+    elif metric.fiscal_year is not None:
+        period = (metric.fiscal_year, metric.fiscal_quarter, metric.period_type)
+    else:
+        period = (re.sub(r"\s+", " ", metric.reporting_period_label or "").casefold(), metric.period_type)
+    return metric.metric_key, period, metric.normalized_value, metric.normalized_unit
+
+
+def _table_spec(label: str) -> Optional[_MetricSpec]:
+    exact = _spec_for(label)
+    if exact:
+        return exact
+    # Statement row labels sometimes carry a short note after the recognized
+    # metric. Reject broader suffixes that could change the meaning.
+    for alias, spec in _ALIAS_LOOKUP:
+        if label.startswith(alias.casefold() + " ") and re.fullmatch(r"\s*\([^)]{1,20}\)\s*", label[len(alias):]):
+            return spec
+    return None
+
+
+def _extract_statement_metrics(
+    context: _EvidenceContext,
+    result: FinancialExtractionResult,
+    *,
+    exclude_keys: Optional[set[FinancialMetricKey]] = None,
+) -> None:
     for sentence in _sentences(context.text):
+        if "|" in sentence or "[TABLE CONTEXT]" in sentence:
+            continue
         matches = list(_ALIAS_PATTERN.finditer(sentence))
         for index, label_match in enumerate(matches):
             spec = _spec_for(label_match.group("label"))
             if spec is None:
+                continue
+            if exclude_keys and spec.key in exclude_keys:
                 continue
             end = matches[index + 1].start() if index + 1 < len(matches) else len(sentence)
             segment = sentence[label_match.end():end]
@@ -131,7 +410,11 @@ def _extract_statement_metrics(context: _EvidenceContext, result: FinancialExtra
             if len(values) != 1:
                 result.unresolved.append(_unresolved(context, spec.key, "multiple amounts are associated with this metric", excerpt, pages))
                 continue
-            parsed = normalize_financial_value(values[0].group("value"))
+            parsed = normalize_financial_value(
+                values[0].group("value"),
+                default_currency_code=context.document_context.get("currency_code"),
+                default_unit_scale=context.document_context.get("unit_scale"),
+            )
             if parsed is None:
                 result.unresolved.append(_unresolved(context, spec.key, "the amount format is unsupported or ambiguous", excerpt, pages, ExtractionStatus.UNRESOLVED))
                 continue
@@ -213,7 +496,8 @@ def _extract_funding(context: _EvidenceContext, result: FinancialExtractionResul
 
 def _metric(context: _EvidenceContext, spec: _MetricSpec, label: str,
             parsed: NormalizedFinancialValue, excerpt: str, pages: List[int],
-            period: Dict[str, Any], actuality: Optional[str]) -> FinancialMetric:
+            period: Dict[str, Any], actuality: Optional[str],
+            extraction_method: str = "deterministic_label_match") -> FinancialMetric:
     return FinancialMetric(
         metric_key=spec.key,
         original_metric_label=label,
@@ -233,6 +517,7 @@ def _metric(context: _EvidenceContext, spec: _MetricSpec, label: str,
         supporting_excerpt=excerpt,
         pdf_page_references=pages,
         evidence_verification_status=context.evidence.verification_status,
+        extraction_method=extraction_method,
         actuality=actuality,
         **period,
     )
@@ -306,6 +591,7 @@ def _period(sentence: str) -> Dict[str, Any]:
     year: Optional[int] = None
     quarter_match = re.search(r"\bQ([1-4])\s*(?:FY\s*)?((?:19|20)\d{2})\b|\bFY\s*((?:19|20)\d{2})\s*Q([1-4])\b", sentence, re.I)
     if quarter_match:
+        result["period_type"] = FinancialPeriodType.QUARTERLY
         if quarter_match.group(2):
             result["fiscal_quarter"] = int(quarter_match.group(1))
             year = int(quarter_match.group(2))
@@ -316,6 +602,7 @@ def _period(sentence: str) -> Dict[str, Any]:
     if fy:
         year = int(fy.group(1))
         result["reporting_period_label"] = fy.group(0)
+        result["period_type"] = FinancialPeriodType.ANNUAL
     elif year is None:
         calendar = re.search(
             r"\b(?:CY\s*|calendar year\s+|in\s+|for\s+|during\s+)"
@@ -358,8 +645,23 @@ def _period(sentence: str) -> Dict[str, Any]:
         end_date = _parse_date(ended.group("date"))
         if end_date:
             result["period_end_date"] = end_date
+            result.setdefault("period_type", FinancialPeriodType.ANNUAL)
             if year is None:
                 result["fiscal_year"] = end_date.year
+    as_of = re.search(
+        r"\b(?:as of|at)\s+(?P<date>\d{4}-\d{2}-\d{2}|"
+        r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+        r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|"
+        r"Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})",
+        sentence,
+        re.I,
+    )
+    if as_of:
+        point_date = _parse_date(as_of.group("date"))
+        if point_date:
+            result["period_type"] = FinancialPeriodType.POINT_IN_TIME
+            result["period_end_date"] = point_date
+            result["fiscal_year"] = point_date.year
     return result
 
 

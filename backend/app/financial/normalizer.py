@@ -31,8 +31,17 @@ _KNOWN_CURRENCY_CODES = frozenset(
 )
 
 
-def normalize_financial_value(value: str) -> Optional[NormalizedFinancialValue]:
-    """Parse one explicit amount without guessing an ambiguous currency."""
+def normalize_financial_value(
+    value: str,
+    *,
+    default_currency_code: Optional[str] = None,
+    default_unit_scale: Optional[str] = None,
+) -> Optional[NormalizedFinancialValue]:
+    """Parse an amount, inheriting only explicitly documented table context.
+
+    Explicit amount currency and scale always take precedence. A symbol such as
+    ``$`` remains ambiguous unless the source context names its currency.
+    """
     match = _AMOUNT.fullmatch(value or "")
     if not match:
         return None
@@ -42,16 +51,20 @@ def normalize_financial_value(value: str) -> Optional[NormalizedFinancialValue]:
         return None
     if match.group("open") or match.group("sign") in {"-", "−"}:
         amount = -amount
-    scale = (match.group("scale") or "").lower()
+    scale = (match.group("scale") or default_unit_scale or "").lower()
+    if scale and scale not in _SCALE:
+        return None
     amount *= _SCALE.get(scale, Decimal(1))
     currency_token = match.group("currency") or match.group("currency_suffix") or ""
     if currency_token.isalpha() and currency_token.upper() not in _KNOWN_CURRENCY_CODES:
         return None
-    currency_code = (
-        currency_token.upper()
-        if len(currency_token) == 3 and currency_token.isalpha()
-        else _CODE_SYMBOLS.get(currency_token)
-    )
+    explicit_code = currency_token.upper() if len(currency_token) == 3 and currency_token.isalpha() else _CODE_SYMBOLS.get(currency_token)
+    context_code = (default_currency_code or "").upper() or None
+    if context_code and context_code not in _KNOWN_CURRENCY_CODES:
+        context_code = None
+    if explicit_code and context_code and explicit_code != context_code:
+        return None
+    currency_code = explicit_code or context_code
     return NormalizedFinancialValue(
         normalized_value=amount,
         original_numeric_value=value.strip(),

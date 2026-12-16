@@ -9,6 +9,7 @@ from app.financial import (
     ExtractionStatus,
     FinancialMetric,
     FinancialMetricKey,
+    FinancialPeriodType,
     calculate_financial_metrics,
 )
 
@@ -122,6 +123,26 @@ class FinancialCalculationTests(unittest.TestCase):
         self.assertIn(FinancialMetricKey.TOTAL_LIABILITIES, [item.metric_key for item in liabilities.input_metrics])
         self.assertNotIn(FinancialMetricKey.TOTAL_DEBT, [item.metric_key for item in liabilities.input_metrics])
 
+    def test_debt_to_equity_uses_reported_short_and_long_term_debt(self):
+        inputs = [
+            metric(FinancialMetricKey.SHORT_TERM_DEBT, "9", evidence_id=30),
+            metric(FinancialMetricKey.LONG_TERM_DEBT, "31", evidence_id=31),
+            metric(FinancialMetricKey.SHAREHOLDERS_EQUITY, "20", evidence_id=32),
+        ]
+
+        calculation = find(
+            calculate_financial_metrics(inputs),
+            CalculationKey.DEBT_TO_EQUITY_RATIO,
+        )
+
+        self.assertEqual(calculation.value, Decimal("2.0000"))
+        self.assertEqual(set(calculation.source_evidence_ids), {30, 31, 32})
+        self.assertEqual(
+            {item.metric_key for item in calculation.input_metrics},
+            {FinancialMetricKey.SHORT_TERM_DEBT, FinancialMetricKey.LONG_TERM_DEBT,
+             FinancialMetricKey.SHAREHOLDERS_EQUITY},
+        )
+
     def test_cash_flow_margins_and_explicit_free_cash_flow(self):
         result = calculate_financial_metrics(base_metrics())
         self.assertEqual(find(result, CalculationKey.OPERATING_CASH_FLOW_MARGIN).value, Decimal("25.00"))
@@ -139,6 +160,22 @@ class FinancialCalculationTests(unittest.TestCase):
         self.assertEqual(calculation.value, Decimal("1700000"))
         self.assertIn("ABS(Capital Expenditure)", calculation.formula)
         self.assertEqual(set(calculation.source_evidence_ids), {13, 15})
+
+    def test_free_cash_flow_margin_uses_derived_free_cash_flow(self):
+        inputs = [
+            metric(FinancialMetricKey.REVENUE, "100", evidence_id=1),
+            metric(FinancialMetricKey.OPERATING_CASH_FLOW, "25", evidence_id=2),
+            metric(FinancialMetricKey.CAPITAL_EXPENDITURE, "-8", evidence_id=3),
+        ]
+
+        calculation = find(
+            calculate_financial_metrics(inputs),
+            CalculationKey.FREE_CASH_FLOW_MARGIN,
+        )
+
+        self.assertEqual(calculation.value, Decimal("17.00"))
+        self.assertEqual(set(calculation.source_evidence_ids), {1, 2, 3})
+        self.assertIn("ABS(Capital Expenditure)", calculation.formula)
 
     def test_derived_free_cash_flow_rejects_currency_or_period_mismatch(self):
         currency_inputs = [
@@ -215,6 +252,22 @@ class FinancialCalculationTests(unittest.TestCase):
         ]
         calculation = find(calculate_financial_metrics(inputs), CalculationKey.ANNUAL_REVENUE_GROWTH,
                            year=2024, status=CalculationStatus.UNAVAILABLE)
+        self.assertIn("annual figure", calculation.explanation.lower())
+
+    def test_revenue_growth_rejects_point_in_time_metrics_even_with_fy_labels(self):
+        inputs = [
+            metric(FinancialMetricKey.REVENUE, "8", year=2023, evidence_id=20),
+            metric(FinancialMetricKey.REVENUE, "10", year=2024, evidence_id=21),
+        ]
+        for item in inputs:
+            item.period_type = FinancialPeriodType.POINT_IN_TIME
+
+        calculation = find(
+            calculate_financial_metrics(inputs),
+            CalculationKey.ANNUAL_REVENUE_GROWTH,
+            year=2024,
+            status=CalculationStatus.UNAVAILABLE,
+        )
         self.assertIn("annual figure", calculation.explanation.lower())
 
     def test_revenue_growth_rejects_zero_previous_year(self):

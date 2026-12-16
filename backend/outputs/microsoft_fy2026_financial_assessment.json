@@ -1,0 +1,2760 @@
+{
+  "company": {
+    "name": "Microsoft Corporation",
+    "ticker": "MSFT",
+    "website": "https://www.microsoft.com/investor/reports/ar26/"
+  },
+  "reporting_period": {
+    "label": "FY2026",
+    "type": "annual",
+    "start_date": "2025-07-01",
+    "end_date": "2026-06-30",
+    "balance_sheet_date": "2026-06-30"
+  },
+  "retrieval": {
+    "page_limit": 10,
+    "sources_retrieved": 9,
+    "pdfs_retrieved": 0,
+    "evidence_records_stored": 9,
+    "document_extraction_failures": 0,
+    "retrieval_failures": [
+      {
+        "url": "https://www.microsoft.com/investor/reports/ar26/img/home-bg.avif",
+        "reason": "Unsupported content type: image/avif"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "evidence_id": 1,
+      "title": "Microsoft 2026 Annual Report",
+      "url": "https://www.microsoft.com/investor/reports/ar26/",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2030
+        ]
+      }
+    },
+    {
+      "evidence_id": 2,
+      "title": "10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "category": "company",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2025,
+          2026,
+          2028,
+          2030,
+          2033
+        ],
+        "currency_code": "USD"
+      }
+    },
+    {
+      "evidence_id": 3,
+      "title": "Download Center - Microsoft 2026 Annual Report",
+      "url": "https://www.microsoft.com/investor/reports/ar26/download-center/",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2026
+        ]
+      }
+    },
+    {
+      "evidence_id": 4,
+      "title": "Microsoft Investor Relations - Annual Reports",
+      "url": "https://www.microsoft.com/en-us/investor/annual-reports",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ]
+      }
+    },
+    {
+      "evidence_id": 5,
+      "title": "FY26 Q4 - Press Releases - Investor Relations - Microsoft",
+      "url": "https://www.microsoft.com/en-us/Investor/earnings/fy-2026-q4/press-release-webcast",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "unit_scale": "million",
+        "fiscal_years": [
+          2025,
+          2026,
+          2027
+        ]
+      }
+    },
+    {
+      "evidence_id": 6,
+      "title": "Securing our future: July 2026 progress report on Microsoft's Secure Future Initiative | Microsoft Security Blog",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/07/10/securing-our-future-july-2026-progress-report-on-microsofts-secure-future-initiative/",
+      "category": "marketing",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2026,
+          2029
+        ]
+      }
+    },
+    {
+      "evidence_id": 7,
+      "title": "2026 Responsible AI Transparency Report - Microsoft",
+      "url": "https://www.microsoft.com/en-us/corporate-responsibility/topics/responsible-ai/reports/transparency-report/",
+      "category": "marketing",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2025,
+          2026
+        ]
+      }
+    },
+    {
+      "evidence_id": 8,
+      "title": "EX-31.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-ex31_2.htm",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2026
+        ]
+      }
+    },
+    {
+      "evidence_id": 9,
+      "title": "EX-32.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-ex32_2.htm",
+      "category": "financial",
+      "extraction_method": "deterministic_html",
+      "financial_context": {
+        "fiscal_years": [
+          2002,
+          2026
+        ]
+      }
+    }
+  ],
+  "pre_generation_gate": {
+    "status": "PASS",
+    "blockers": [],
+    "independent_calculations": [
+      {
+        "calculation": "gross_profit_margin",
+        "independent_expected": "67.94",
+        "engine_value": "67.94",
+        "matches": true
+      },
+      {
+        "calculation": "operating_profit_margin",
+        "independent_expected": "46.78",
+        "engine_value": "46.78",
+        "matches": true
+      },
+      {
+        "calculation": "net_profit_margin",
+        "independent_expected": "40.31",
+        "engine_value": "40.31",
+        "matches": true
+      },
+      {
+        "calculation": "current_ratio",
+        "independent_expected": "1.2303",
+        "engine_value": "1.2303",
+        "matches": true
+      },
+      {
+        "calculation": "cash_ratio",
+        "independent_expected": "0.1240",
+        "engine_value": "0.1240",
+        "matches": true
+      },
+      {
+        "calculation": "net_working_capital",
+        "independent_expected": "38885000000",
+        "engine_value": "38885000000",
+        "matches": true
+      },
+      {
+        "calculation": "debt_to_equity_ratio",
+        "independent_expected": "0.0911",
+        "engine_value": "0.0911",
+        "matches": true
+      },
+      {
+        "calculation": "liabilities_to_assets_ratio",
+        "independent_expected": "41.67",
+        "engine_value": "41.67",
+        "matches": true
+      },
+      {
+        "calculation": "operating_cash_flow_margin",
+        "independent_expected": "55.13",
+        "engine_value": "55.13",
+        "matches": true
+      },
+      {
+        "calculation": "free_cash_flow",
+        "independent_expected": "66987000000",
+        "engine_value": "66987000000",
+        "matches": true
+      },
+      {
+        "calculation": "free_cash_flow_margin",
+        "independent_expected": "20.19",
+        "engine_value": "20.19",
+        "matches": true
+      }
+    ],
+    "unresolved_financial_facts": 0,
+    "ambiguous_calculations": 0
+  },
+  "extracted_financial_metrics": [
+    {
+      "metric_key": "revenue",
+      "original_metric_label": "total revenue",
+      "normalized_value": "331839000000",
+      "original_numeric_value": "331,839",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "cost_of_revenue",
+      "original_metric_label": "total cost of revenue",
+      "normalized_value": "106374000000",
+      "original_numeric_value": "106,374",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total cost of revenue | | | 106,374 | | | | 87,831 | | | | 74,114 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "gross_profit",
+      "original_metric_label": "gross margin",
+      "normalized_value": "225465000000",
+      "original_numeric_value": "225,465",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Gross margin | | | 225,465 | | | | 193,893 | | | | 171,008 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "operating_income",
+      "original_metric_label": "operating income",
+      "normalized_value": "155237000000",
+      "original_numeric_value": "155,237",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Operating income | | | 155,237 | | | | 128,528 | | | | 109,433 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "net_income",
+      "original_metric_label": "net income",
+      "normalized_value": "133749000000",
+      "original_numeric_value": "$ 133,749",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": "$",
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "cash_and_cash_equivalents",
+      "original_metric_label": "cash and cash equivalents",
+      "normalized_value": "20935000000",
+      "original_numeric_value": "$ 20,935",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": "$",
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Cash and cash equivalents | | $ | 20,935 | | | $ | 30,242 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "short_term_investments",
+      "original_metric_label": "short-term investments",
+      "normalized_value": "55908000000",
+      "original_numeric_value": "55,908",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Short-term investments | | | 55,908 | | | | 64,323 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "current_assets",
+      "original_metric_label": "total current assets",
+      "normalized_value": "207710000000",
+      "original_numeric_value": "207,710",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "total_assets",
+      "original_metric_label": "total assets",
+      "normalized_value": "758376000000",
+      "original_numeric_value": "$ 758,376",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": "$",
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total assets | | $ | 758,376 | | | $ | 619,003 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "current_liabilities",
+      "original_metric_label": "total current liabilities",
+      "normalized_value": "168825000000",
+      "original_numeric_value": "168,825",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "total_liabilities",
+      "original_metric_label": "total liabilities",
+      "normalized_value": "315989000000",
+      "original_numeric_value": "315,989",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total liabilities | | | 315,989 | | | | 275,524 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "short_term_debt",
+      "original_metric_label": "current portion of long-term debt",
+      "normalized_value": "9227000000",
+      "original_numeric_value": "9,227",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Current portion of long-term debt | | | 9,227 | | | | 2,999 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "long_term_debt",
+      "original_metric_label": "long-term debt",
+      "normalized_value": "31067000000",
+      "original_numeric_value": "31,067",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Long-term debt | | | 31,067 | | | | 40,152 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "shareholders_equity",
+      "original_metric_label": "total stockholders' equity",
+      "normalized_value": "442387000000",
+      "original_numeric_value": "442,387",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "As of June 30, 2026",
+      "period_type": "point_in_time",
+      "period_start_date": null,
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "balance_sheet",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Total stockholders’ equity | | | 442,387 | | | | 343,479 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "operating_cash_flow",
+      "original_metric_label": "net cash from operations",
+      "normalized_value": "182935000000",
+      "original_numeric_value": "182,935",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "cash_flow_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "capital_expenditure",
+      "original_metric_label": "additions to property and equipment",
+      "normalized_value": "-115948000000",
+      "original_numeric_value": "( 115,948)",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2026",
+      "period_type": "annual",
+      "period_start_date": "2025-07-01",
+      "period_end_date": "2026-06-30",
+      "fiscal_year": 2026,
+      "fiscal_quarter": null,
+      "statement_type": "cash_flow_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "company",
+      "source_publication_date": null,
+      "source_retrieval_date": "2026-12-16T08:58:29.505997",
+      "supporting_excerpt": "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    },
+    {
+      "metric_key": "revenue",
+      "original_metric_label": "total revenue",
+      "normalized_value": "281724000000",
+      "original_numeric_value": "281,724",
+      "text_value": null,
+      "date_value": null,
+      "currency_code": "USD",
+      "currency_symbol": null,
+      "original_unit_scale": "million",
+      "normalized_unit": "currency",
+      "reporting_period_label": "FY2025",
+      "period_type": "annual",
+      "period_start_date": "2024-07-01",
+      "period_end_date": "2025-06-30",
+      "fiscal_year": 2025,
+      "fiscal_quarter": null,
+      "statement_type": "income_statement",
+      "source_evidence_id": 2,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "source_title": "10-K",
+      "source_category": "financial",
+      "source_publication_date": null,
+      "source_retrieval_date": null,
+      "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+      "pdf_page_references": [],
+      "evidence_verification_status": "verified",
+      "extraction_method": "structured_table",
+      "extraction_status": "extracted",
+      "actuality": "actual"
+    }
+  ],
+  "calculations": {
+    "calculated": [
+      {
+        "calculation_key": "current_ratio",
+        "calculation_name": "Current ratio",
+        "value": "1.2303",
+        "unit": "ratio",
+        "formula": "Current Assets / Current Liabilities",
+        "input_metrics": [
+          {
+            "metric_key": "current_assets",
+            "original_metric_label": "total current assets",
+            "original_value": "207,710",
+            "normalized_value": "207710000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "current_liabilities",
+            "original_metric_label": "total current liabilities",
+            "original_value": "168,825",
+            "normalized_value": "168825000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "As of June 30, 2026",
+        "period_type": "point_in_time",
+        "period_start_date": null,
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "cash_ratio",
+        "calculation_name": "Cash ratio",
+        "value": "0.1240",
+        "unit": "ratio",
+        "formula": "Cash and Cash Equivalents / Current Liabilities",
+        "input_metrics": [
+          {
+            "metric_key": "cash_and_cash_equivalents",
+            "original_metric_label": "cash and cash equivalents",
+            "original_value": "$ 20,935",
+            "normalized_value": "20935000000",
+            "currency_code": "USD",
+            "currency_symbol": "$",
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Cash and cash equivalents | | $ | 20,935 | | | $ | 30,242 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "current_liabilities",
+            "original_metric_label": "total current liabilities",
+            "original_value": "168,825",
+            "normalized_value": "168825000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "As of June 30, 2026",
+        "period_type": "point_in_time",
+        "period_start_date": null,
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Cash and cash equivalents | | $ | 20,935 | | | $ | 30,242 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "net_working_capital",
+        "calculation_name": "Net working capital",
+        "value": "38885000000",
+        "unit": "currency_amount",
+        "formula": "Current Assets - Current Liabilities",
+        "input_metrics": [
+          {
+            "metric_key": "current_assets",
+            "original_metric_label": "total current assets",
+            "original_value": "207,710",
+            "normalized_value": "207710000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "current_liabilities",
+            "original_metric_label": "total current liabilities",
+            "original_value": "168,825",
+            "normalized_value": "168825000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "As of June 30, 2026",
+        "period_type": "point_in_time",
+        "period_start_date": null,
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "debt_to_equity_ratio",
+        "calculation_name": "Debt-to-equity ratio",
+        "value": "0.0911",
+        "unit": "ratio",
+        "formula": "Total Interest-bearing Debt / Shareholders' Equity",
+        "input_metrics": [
+          {
+            "metric_key": "short_term_debt",
+            "original_metric_label": "current portion of long-term debt",
+            "original_value": "9,227",
+            "normalized_value": "9227000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Current portion of long-term debt | | | 9,227 | | | | 2,999 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "long_term_debt",
+            "original_metric_label": "long-term debt",
+            "original_value": "31,067",
+            "normalized_value": "31067000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Long-term debt | | | 31,067 | | | | 40,152 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "shareholders_equity",
+            "original_metric_label": "total stockholders' equity",
+            "original_value": "442,387",
+            "normalized_value": "442387000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total stockholders’ equity | | | 442,387 | | | | 343,479 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "As of June 30, 2026",
+        "period_type": "point_in_time",
+        "period_start_date": null,
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Current portion of long-term debt | | | 9,227 | | | | 2,999 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Long-term debt | | | 31,067 | | | | 40,152 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Total stockholders’ equity | | | 442,387 | | | | 343,479 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "liabilities_to_assets_ratio",
+        "calculation_name": "Liabilities-to-assets ratio",
+        "value": "41.67",
+        "unit": "percentage",
+        "formula": "(Total Liabilities / Total Assets) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "total_liabilities",
+            "original_metric_label": "total liabilities",
+            "original_value": "315,989",
+            "normalized_value": "315989000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total liabilities | | | 315,989 | | | | 275,524 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "total_assets",
+            "original_metric_label": "total assets",
+            "original_value": "$ 758,376",
+            "normalized_value": "758376000000",
+            "currency_code": "USD",
+            "currency_symbol": "$",
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "As of June 30, 2026",
+            "period_type": "point_in_time",
+            "period_start_date": null,
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total assets | | $ | 758,376 | | | $ | 619,003 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "As of June 30, 2026",
+        "period_type": "point_in_time",
+        "period_start_date": null,
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Total liabilities | | | 315,989 | | | | 275,524 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433",
+          "| Total assets | | $ | 758,376 | | | $ | 619,003 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | | | | Basic | | $ | 18.00 | | | $ | 13.70 | | | $ | 11.86 | | | Diluted | | $ | 17.95 | | | $ | 13.64 | | | $ | 11.80 | | | Weighted average shares outstanding: | | | | | | | | | | | | | | Basic | | | 7,429 | | | | 7,433"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "free_cash_flow",
+        "calculation_name": "Free cash flow",
+        "value": "66987000000",
+        "unit": "currency_amount",
+        "formula": "Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)",
+        "input_metrics": [
+          {
+            "metric_key": "operating_cash_flow",
+            "original_metric_label": "net cash from operations",
+            "original_value": "182,935",
+            "normalized_value": "182935000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "capital_expenditure",
+            "original_metric_label": "additions to property and equipment",
+            "original_value": "( 115,948)",
+            "normalized_value": "-115948000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+          "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "gross_profit_margin",
+        "calculation_name": "Gross profit margin",
+        "value": "67.94",
+        "unit": "percentage",
+        "formula": "(Gross Profit / Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "gross_profit",
+            "original_metric_label": "gross margin",
+            "original_value": "225,465",
+            "normalized_value": "225465000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Gross margin | | | 225,465 | | | | 193,893 | | | | 171,008 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Gross margin | | | 225,465 | | | | 193,893 | | | | 171,008 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "operating_profit_margin",
+        "calculation_name": "Operating profit margin",
+        "value": "46.78",
+        "unit": "percentage",
+        "formula": "(Operating Income / Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "operating_income",
+            "original_metric_label": "operating income",
+            "original_value": "155,237",
+            "normalized_value": "155237000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Operating income | | | 155,237 | | | | 128,528 | | | | 109,433 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Operating income | | | 155,237 | | | | 128,528 | | | | 109,433 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "net_profit_margin",
+        "calculation_name": "Net profit margin",
+        "value": "40.31",
+        "unit": "percentage",
+        "formula": "(Net Income / Revenue) × 100; when only Net Loss is reported, (-ABS(Net Loss) / Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "net_income",
+            "original_metric_label": "net income",
+            "original_value": "$ 133,749",
+            "normalized_value": "133749000000",
+            "currency_code": "USD",
+            "currency_symbol": "$",
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "operating_cash_flow_margin",
+        "calculation_name": "Operating cash flow margin",
+        "value": "55.13",
+        "unit": "percentage",
+        "formula": "(Operating Cash Flow / Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "operating_cash_flow",
+            "original_metric_label": "net cash from operations",
+            "original_value": "182,935",
+            "normalized_value": "182935000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "free_cash_flow_margin",
+        "calculation_name": "Free cash flow margin",
+        "value": "20.19",
+        "unit": "percentage",
+        "formula": "(Free Cash Flow / Revenue) × 100; Free Cash Flow is reported or Operating Cash Flow - ABS(Capital Expenditure)",
+        "input_metrics": [
+          {
+            "metric_key": "operating_cash_flow",
+            "original_metric_label": "net cash from operations",
+            "original_value": "182,935",
+            "normalized_value": "182935000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "capital_expenditure",
+            "original_metric_label": "additions to property and equipment",
+            "original_value": "( 115,948)",
+            "normalized_value": "-115948000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+          "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 | | | Other current liabilities | | | 26,738 | | | | 25,020 | | | Total current liabilities | | | 168,825 | | | | 141,218 | | | Long-term debt | | | 31,067 | | | | 40,152 | | | Long-term income taxes | | | 28,647 | | | | 25,986 | | | Long-term unear",
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      },
+      {
+        "calculation_key": "annual_revenue_growth",
+        "calculation_name": "Annual revenue growth",
+        "value": "17.79",
+        "unit": "percentage",
+        "formula": "((Current Year Revenue - Previous Year Revenue) / Previous Year Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          },
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "281,724",
+            "normalized_value": "281724000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2025",
+            "period_type": "annual",
+            "period_start_date": "2024-07-01",
+            "period_end_date": "2025-06-30",
+            "fiscal_year": 2025,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "calculated",
+        "explanation": null,
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      }
+    ],
+    "unavailable": [
+      {
+        "calculation_key": "ebitda_margin",
+        "calculation_name": "EBITDA margin",
+        "value": null,
+        "unit": "percentage",
+        "formula": "(EBITDA / Revenue) × 100",
+        "input_metrics": [
+          {
+            "metric_key": "revenue",
+            "original_metric_label": "total revenue",
+            "original_value": "331,839",
+            "normalized_value": "331839000000",
+            "currency_code": "USD",
+            "currency_symbol": null,
+            "original_unit_scale": "million",
+            "normalized_unit": "currency",
+            "reporting_period_label": "FY2026",
+            "period_type": "annual",
+            "period_start_date": "2025-07-01",
+            "period_end_date": "2026-06-30",
+            "fiscal_year": 2026,
+            "fiscal_quarter": null,
+            "actuality": "actual",
+            "source_evidence_id": 2,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+            "source_title": "10-K",
+            "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni",
+            "evidence_verification_status": "verified",
+            "extraction_status": "extracted"
+          }
+        ],
+        "reporting_period_label": "FY2026",
+        "period_type": "annual",
+        "period_start_date": "2025-07-01",
+        "period_end_date": "2026-06-30",
+        "fiscal_year": 2026,
+        "fiscal_quarter": null,
+        "actuality": "actual",
+        "currency_code": "USD",
+        "currency_symbol": null,
+        "source_evidence_ids": [
+          2
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        ],
+        "supporting_excerpts": [
+          "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative to broad-based indices to facilitate portfolio diversification. Equity Securities held in our equity investments portfolio are subject to price risk. SENSITIVITY ANALYSIS The following table sets forth the potential loss in future earni"
+        ],
+        "evidence_verification_status": "verified",
+        "status": "unavailable",
+        "explanation": "Required financial input is missing: ebitda.",
+        "rounding": "ROUND_HALF_UP; percentages to 2 decimals, ratios to 4 decimals"
+      }
+    ],
+    "ambiguous": []
+  },
+  "independent_validation": [
+    {
+      "calculation": "gross_profit_margin",
+      "independent_expected": "67.94",
+      "engine_value": "67.94",
+      "matches": true
+    },
+    {
+      "calculation": "operating_profit_margin",
+      "independent_expected": "46.78",
+      "engine_value": "46.78",
+      "matches": true
+    },
+    {
+      "calculation": "net_profit_margin",
+      "independent_expected": "40.31",
+      "engine_value": "40.31",
+      "matches": true
+    },
+    {
+      "calculation": "current_ratio",
+      "independent_expected": "1.2303",
+      "engine_value": "1.2303",
+      "matches": true
+    },
+    {
+      "calculation": "cash_ratio",
+      "independent_expected": "0.1240",
+      "engine_value": "0.1240",
+      "matches": true
+    },
+    {
+      "calculation": "net_working_capital",
+      "independent_expected": "38885000000",
+      "engine_value": "38885000000",
+      "matches": true
+    },
+    {
+      "calculation": "debt_to_equity_ratio",
+      "independent_expected": "0.0911",
+      "engine_value": "0.0911",
+      "matches": true
+    },
+    {
+      "calculation": "liabilities_to_assets_ratio",
+      "independent_expected": "41.67",
+      "engine_value": "41.67",
+      "matches": true
+    },
+    {
+      "calculation": "operating_cash_flow_margin",
+      "independent_expected": "55.13",
+      "engine_value": "55.13",
+      "matches": true
+    },
+    {
+      "calculation": "free_cash_flow",
+      "independent_expected": "66987000000",
+      "engine_value": "66987000000",
+      "matches": true
+    },
+    {
+      "calculation": "free_cash_flow_margin",
+      "independent_expected": "20.19",
+      "engine_value": "20.19",
+      "matches": true
+    },
+    {
+      "calculation": "annual_revenue_growth",
+      "independent_expected": "17.79",
+      "engine_value": "17.79",
+      "matches": true,
+      "inputs": {
+        "FY2026_revenue": "331839000000",
+        "FY2025_revenue": "281724000000"
+      }
+    }
+  ],
+  "financial_dimensions": [
+    {
+      "dimension": "Funding history",
+      "title": "Funding history could not be established from the available evidence.",
+      "explanation": "No funding amount, round, date, stage, or investor was established by the extracted evidence. This does not mean that the company has never raised funding.",
+      "finding_type": "unavailable_financial_information",
+      "risk_level": "UNKNOWN",
+      "evidence_status": "UNAVAILABLE",
+      "evidence_ids": [],
+      "metric_references": [],
+      "calculation_references": []
+    },
+    {
+      "dimension": "Revenue",
+      "title": "Reported revenue: USD 331,839 million (FY2026) [evidence 2]. Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+      "explanation": "Historical reported revenue:\n- Reported revenue: USD 281,724 million (FY2025) [evidence 2].\n- Reported revenue: USD 331,839 million (FY2026) [evidence 2].\n- Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "revenue",
+          "original_value": "281,724",
+          "normalized_value": "281724000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2025",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relativ"
+        },
+        {
+          "metric_key": "revenue",
+          "original_value": "331,839",
+          "normalized_value": "331839000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relativ"
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "annual_revenue_growth",
+          "value": "17.79",
+          "formula": "((Current Year Revenue - Previous Year Revenue) / Previous Year Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Profitability",
+      "title": "Gross Profit: USD 225,465 million (FY2026) [evidence 2]. Operating Income: USD 155,237 million (FY2026) [evidence 2]. Net Income: USD $ 133,749 million (FY2026) [evidence 2]. Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).",
+      "explanation": "Reported income-statement facts and calculated margins:\n- Gross Profit: USD 225,465 million (FY2026) [evidence 2].\n- Operating Income: USD 155,237 million (FY2026) [evidence 2].\n- Net Income: USD $ 133,749 million (FY2026) [evidence 2].\n- Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).\n- Operating profit margin: 46.78% (FY2026; formula: (Operating Income / Revenue) × 100).\n- Net profit margin: 40.31% (FY2026; formula: (Net Income / Revenue) × 100; when only Net Loss is reported, (-ABS(Net Loss) / Revenue) × 100).\n- EBITDA and EBITDA margin are unavailable; no estimate was made.",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "gross_profit",
+          "original_value": "225,465",
+          "normalized_value": "225465000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Gross margin | | | 225,465 | | | | 193,893 | | | | 171,008 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relative"
+        },
+        {
+          "metric_key": "operating_income",
+          "original_value": "155,237",
+          "normalized_value": "155237000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Operating income | | | 155,237 | | | | 128,528 | | | | 109,433 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures rela"
+        },
+        {
+          "metric_key": "net_income",
+          "original_value": "$ 133,749",
+          "normalized_value": "133749000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relat"
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "gross_profit_margin",
+          "value": "67.94",
+          "formula": "(Gross Profit / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "operating_profit_margin",
+          "value": "46.78",
+          "formula": "(Operating Income / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "net_profit_margin",
+          "value": "40.31",
+          "formula": "(Net Income / Revenue) × 100; when only Net Loss is reported, (-ABS(Net Loss) / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Cash flow",
+      "title": "Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2]. Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2]. Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)). Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).",
+      "explanation": "Reported cash-flow figures are distinguished from calculated free cash flow and margins:\n- Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2].\n- Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2].\n- Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)).\n- Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).\n- Free cash flow margin: 20.19% (FY2026; formula: (Free Cash Flow / Revenue) × 100; Free Cash Flow is reported or Operating Cash Flow - ABS(Capital Expenditure)).\n- Operating cash flow / net income cash-conversion ratio: 1.3677x (same currency and annual period).",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "operating_cash_flow",
+          "original_value": "182,935",
+          "normalized_value": "182935000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 "
+        },
+        {
+          "metric_key": "capital_expenditure",
+          "original_value": "( 115,948)",
+          "normalized_value": "-115948000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Additions to property and equipment | | | ( 115,948 | ) | | | ( 64,551 | ) | | | ( 44,477 | ) | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 7"
+        },
+        {
+          "metric_key": "net_income",
+          "original_value": "$ 133,749",
+          "normalized_value": "133749000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relat"
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "free_cash_flow",
+          "value": "66987000000",
+          "formula": "Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "operating_cash_flow_margin",
+          "value": "55.13",
+          "formula": "(Operating Cash Flow / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "free_cash_flow_margin",
+          "value": "20.19",
+          "formula": "(Free Cash Flow / Revenue) × 100; Free Cash Flow is reported or Operating Cash Flow - ABS(Capital Expenditure)",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Liquidity",
+      "title": "Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2]. Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2]. Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2]. Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].",
+      "explanation": "Balance-sheet amounts are point-in-time values; ratios do not establish solvency on their own:\n- Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2].\n- Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2].\n- Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2].\n- Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].\n- Current ratio: 1.2303x (As of June 30, 2026; formula: Current Assets / Current Liabilities).\n- Cash ratio: 0.1240x (As of June 30, 2026; formula: Cash and Cash Equivalents / Current Liabilities).\n- Net working capital: USD 38.885 billion (As of June 30, 2026; formula: Current Assets - Current Liabilities).\n- Cash ratio is below the 0.2x general screening indicator; this ratio excludes short-term investments and is not a solvency conclusion.",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "UNKNOWN",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "cash_and_cash_equivalents",
+          "original_value": "$ 20,935",
+          "normalized_value": "20935000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Cash and cash equivalents | | $ | 20,935 | | | $ | 30,242 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | |"
+        },
+        {
+          "metric_key": "short_term_investments",
+          "original_value": "55,908",
+          "normalized_value": "55908000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Short-term investments | | | 55,908 | | | | 64,323 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | "
+        },
+        {
+          "metric_key": "current_assets",
+          "original_value": "207,710",
+          "normalized_value": "207710000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total current assets | | | 207,710 | | | | 191,131 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | "
+        },
+        {
+          "metric_key": "current_liabilities",
+          "original_value": "168,825",
+          "normalized_value": "168825000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total current liabilities | | | 168,825 | | | | 141,218 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | |"
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "current_ratio",
+          "value": "1.2303",
+          "formula": "Current Assets / Current Liabilities",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "cash_ratio",
+          "value": "0.1240",
+          "formula": "Cash and Cash Equivalents / Current Liabilities",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "net_working_capital",
+          "value": "38885000000",
+          "formula": "Current Assets - Current Liabilities",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Debt and liabilities",
+      "title": "Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2]. Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2]. Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2]. Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].",
+      "explanation": "Interest-bearing debt is kept separate from total liabilities:\n- Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2].\n- Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2].\n- Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2].\n- Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].\n- Total Assets: USD $ 758,376 million (As of June 30, 2026) [evidence 2].\n- Total interest-bearing debt, calculated as short-term plus long-term debt: 40.294 billion USD (components share the same balance-sheet date).\n- Debt-to-equity ratio: 0.0911x (As of June 30, 2026; formula: Total Interest-bearing Debt / Shareholders' Equity).\n- Liabilities-to-assets ratio: 41.67% (As of June 30, 2026; formula: (Total Liabilities / Total Assets) × 100).",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "short_term_debt",
+          "original_value": "9,227",
+          "normalized_value": "9227000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Current portion of long-term debt | | | 9,227 | | | | 2,999 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | |"
+        },
+        {
+          "metric_key": "long_term_debt",
+          "original_value": "31,067",
+          "normalized_value": "31067000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Long-term debt | | | 31,067 | | | | 40,152 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | "
+        },
+        {
+          "metric_key": "shareholders_equity",
+          "original_value": "442,387",
+          "normalized_value": "442387000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total stockholders’ equity | | | 442,387 | | | | 343,479 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | "
+        },
+        {
+          "metric_key": "total_liabilities",
+          "original_value": "315,989",
+          "normalized_value": "315989000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total liabilities | | | 315,989 | | | | 275,524 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | |"
+        },
+        {
+          "metric_key": "total_assets",
+          "original_value": "$ 758,376",
+          "normalized_value": "758376000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total assets | | $ | 758,376 | | | $ | 619,003 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | "
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "debt_to_equity_ratio",
+          "value": "0.0911",
+          "formula": "Total Interest-bearing Debt / Shareholders' Equity",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "liabilities_to_assets_ratio",
+          "value": "41.67",
+          "formula": "(Total Liabilities / Total Assets) × 100",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Financial strengths",
+      "title": "Supported positive indicators were identified.",
+      "explanation": "Evidence-based strengths (screening indicators only):\n- Gross margin of 67.94% meets the 40% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Operating margin of 46.78% meets the 15% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Net margin of 40.31% meets the 10% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Annual revenue grew by 17.79% in the comparable periods.\n- Free cash flow was positive at USD 66.987 billion.\n- Current ratio was 1.2303x, at or above the general 1.0x screening indicator.",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "revenue",
+          "original_value": "331,839",
+          "normalized_value": "331839000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relativ"
+        },
+        {
+          "metric_key": "operating_cash_flow",
+          "original_value": "182,935",
+          "normalized_value": "182935000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 "
+        },
+        {
+          "metric_key": "net_income",
+          "original_value": "$ 133,749",
+          "normalized_value": "133749000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relat"
+        },
+        {
+          "metric_key": "short_term_debt",
+          "original_value": "9,227",
+          "normalized_value": "9227000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Current portion of long-term debt | | | 9,227 | | | | 2,999 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | |"
+        },
+        {
+          "metric_key": "long_term_debt",
+          "original_value": "31,067",
+          "normalized_value": "31067000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Long-term debt | | | 31,067 | | | | 40,152 | | | | | | 19,651 | | | Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | Earnings per share: | | | | | | | | | | | "
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "gross_profit_margin",
+          "value": "67.94",
+          "formula": "(Gross Profit / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "operating_profit_margin",
+          "value": "46.78",
+          "formula": "(Operating Income / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "net_profit_margin",
+          "value": "40.31",
+          "formula": "(Net Income / Revenue) × 100; when only Net Loss is reported, (-ABS(Net Loss) / Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "annual_revenue_growth",
+          "value": "17.79",
+          "formula": "((Current Year Revenue - Previous Year Revenue) / Previous Year Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "free_cash_flow",
+          "value": "66987000000",
+          "formula": "Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "current_ratio",
+          "value": "1.2303",
+          "formula": "Current Assets / Current Liabilities",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "dimension": "Financial risks",
+      "title": "No configured adverse financial screen was triggered by the available period-compatible figures.",
+      "explanation": "The reviewed indicators did not cross the documented screening cutoffs. This does not rule out risks in areas not present in the retrieved evidence and is not a solvency or investment-suitability conclusion.",
+      "finding_type": "deterministic_financial_analysis",
+      "risk_level": "LOW",
+      "evidence_status": "VERIFIED",
+      "evidence_ids": [
+        2
+      ],
+      "metric_references": [
+        {
+          "metric_key": "revenue",
+          "original_value": "331,839",
+          "normalized_value": "331839000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relativ"
+        },
+        {
+          "metric_key": "operating_cash_flow",
+          "original_value": "182,935",
+          "normalized_value": "182935000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net cash from operations | | | 182,935 | | | | 136,162 | | | | 118,548 | | | income taxes | | | 2,534 | | | | 7,211 | | | Short-term unearned revenue | | | 72,965 | | | | 64,555 "
+        },
+        {
+          "metric_key": "net_income",
+          "original_value": "$ 133,749",
+          "normalized_value": "133749000000",
+          "currency_code": "USD",
+          "unit_scale": "million",
+          "reporting_period": "FY2026",
+          "evidence_id": 2,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+          "supporting_excerpt": "| Net income | | $ | 133,749 | | | $ | 101,832 | | | $ | 88,136 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relat"
+        }
+      ],
+      "calculation_references": [
+        {
+          "calculation_key": "annual_revenue_growth",
+          "value": "17.79",
+          "formula": "((Current Year Revenue - Previous Year Revenue) / Previous Year Revenue) × 100",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "current_ratio",
+          "value": "1.2303",
+          "formula": "Current Assets / Current Liabilities",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "debt_to_equity_ratio",
+          "value": "0.0911",
+          "formula": "Total Interest-bearing Debt / Shareholders' Equity",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "liabilities_to_assets_ratio",
+          "value": "41.67",
+          "formula": "(Total Liabilities / Total Assets) × 100",
+          "reporting_period": "As of June 30, 2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        },
+        {
+          "calculation_key": "free_cash_flow",
+          "value": "66987000000",
+          "formula": "Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)",
+          "reporting_period": "FY2026",
+          "evidence_ids": [
+            2
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+          ]
+        }
+      ]
+    }
+  ],
+  "financial_agent": {
+    "agent_name": "Financial Agent",
+    "analysis_id": 1,
+    "execution_status": "PARTIAL",
+    "risk_level": "LOW",
+    "evidence_status": "VERIFIED",
+    "findings": [
+      {
+        "finding_id": "6c8c68f5-8244-48da-a667-5827b03c88e6",
+        "category": "unavailable_financial_information",
+        "claim": "Funding history could not be established from the available evidence.",
+        "finding": "Funding history could not be established from the available evidence.",
+        "dimension": "Funding history",
+        "summary": "Funding history could not be established from the available evidence.",
+        "explanation": "No funding amount, round, date, stage, or investor was established by the extracted evidence. This does not mean that the company has never raised funding.",
+        "risk_level": "UNKNOWN",
+        "evidence_status": "UNAVAILABLE",
+        "evidence_references": [],
+        "source_ids": [],
+        "investor_impact": "Request the company capitalization table and primary financing documents if funding history is material."
+      },
+      {
+        "finding_id": "5f413015-ecff-4632-b842-428720185ce6",
+        "category": "deterministic_financial_analysis",
+        "claim": "Reported revenue: USD 331,839 million (FY2026) [evidence 2]. Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+        "finding": "Reported revenue: USD 331,839 million (FY2026) [evidence 2]. Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+        "dimension": "Revenue",
+        "summary": "Reported revenue: USD 331,839 million (FY2026) [evidence 2]. Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+        "explanation": "Historical reported revenue:\n- Reported revenue: USD 281,724 million (FY2025) [evidence 2].\n- Reported revenue: USD 331,839 million (FY2026) [evidence 2].\n- Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals.",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Compare revenue trends with the company’s stated business model and reporting-period consistency."
+      },
+      {
+        "finding_id": "5bb69d3d-ae97-4bb0-bb63-7271b13809b9",
+        "category": "deterministic_financial_analysis",
+        "claim": "Gross Profit: USD 225,465 million (FY2026) [evidence 2]. Operating Income: USD 155,237 million (FY2026) [evidence 2]. Net Income: USD $ 133,749 million (FY2026) [evidence 2]. Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).",
+        "finding": "Gross Profit: USD 225,465 million (FY2026) [evidence 2]. Operating Income: USD 155,237 million (FY2026) [evidence 2]. Net Income: USD $ 133,749 million (FY2026) [evidence 2]. Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).",
+        "dimension": "Profitability",
+        "summary": "Gross Profit: USD 225,465 million (FY2026) [evidence 2]. Operating Income: USD 155,237 million (FY2026) [evidence 2]. Net Income: USD $ 133,749 million (FY2026) [evidence 2]. Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).",
+        "explanation": "Reported income-statement facts and calculated margins:\n- Gross Profit: USD 225,465 million (FY2026) [evidence 2].\n- Operating Income: USD 155,237 million (FY2026) [evidence 2].\n- Net Income: USD $ 133,749 million (FY2026) [evidence 2].\n- Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100).\n- Operating profit margin: 46.78% (FY2026; formula: (Operating Income / Revenue) × 100).\n- Net profit margin: 40.31% (FY2026; formula: (Net Income / Revenue) × 100; when only Net Loss is reported, (-ABS(Net Loss) / Revenue) × 100).\n- EBITDA and EBITDA margin are unavailable; no estimate was made.",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Assess operating performance separately from bottom-line profitability and any non-cash items."
+      },
+      {
+        "finding_id": "3fb80259-e3f4-4dea-8130-456d292336db",
+        "category": "deterministic_financial_analysis",
+        "claim": "Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2]. Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2]. Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)). Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).",
+        "finding": "Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2]. Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2]. Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)). Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).",
+        "dimension": "Cash flow",
+        "summary": "Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2]. Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2]. Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)). Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).",
+        "explanation": "Reported cash-flow figures are distinguished from calculated free cash flow and margins:\n- Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2].\n- Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2].\n- Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)).\n- Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100).\n- Free cash flow margin: 20.19% (FY2026; formula: (Free Cash Flow / Revenue) × 100; Free Cash Flow is reported or Operating Cash Flow - ABS(Capital Expenditure)).\n- Operating cash flow / net income cash-conversion ratio: 1.3677x (same currency and annual period).",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Review operating cash generation, investment spending, and financing flows across comparable periods."
+      },
+      {
+        "finding_id": "39168fd3-0265-4b9f-87bc-e0ff2ccb31f4",
+        "category": "deterministic_financial_analysis",
+        "claim": "Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2]. Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2]. Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2]. Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].",
+        "finding": "Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2]. Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2]. Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2]. Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].",
+        "dimension": "Liquidity",
+        "summary": "Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2]. Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2]. Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2]. Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].",
+        "explanation": "Balance-sheet amounts are point-in-time values; ratios do not establish solvency on their own:\n- Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2].\n- Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2].\n- Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2].\n- Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].\n- Current ratio: 1.2303x (As of June 30, 2026; formula: Current Assets / Current Liabilities).\n- Cash ratio: 0.1240x (As of June 30, 2026; formula: Cash and Cash Equivalents / Current Liabilities).\n- Net working capital: USD 38.885 billion (As of June 30, 2026; formula: Current Assets - Current Liabilities).\n- Cash ratio is below the 0.2x general screening indicator; this ratio excludes short-term investments and is not a solvency conclusion.",
+        "risk_level": "UNKNOWN",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Review cash, investments, current obligations, and near-term cash requirements together."
+      },
+      {
+        "finding_id": "d2ff284e-853a-41e4-a8ca-4f595d9332a0",
+        "category": "deterministic_financial_analysis",
+        "claim": "Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2]. Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2]. Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2]. Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].",
+        "finding": "Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2]. Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2]. Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2]. Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].",
+        "dimension": "Debt and liabilities",
+        "summary": "Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2]. Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2]. Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2]. Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].",
+        "explanation": "Interest-bearing debt is kept separate from total liabilities:\n- Short Term Debt: USD 9,227 million (As of June 30, 2026) [evidence 2].\n- Long Term Debt: USD 31,067 million (As of June 30, 2026) [evidence 2].\n- Shareholders Equity: USD 442,387 million (As of June 30, 2026) [evidence 2].\n- Total Liabilities: USD 315,989 million (As of June 30, 2026) [evidence 2].\n- Total Assets: USD $ 758,376 million (As of June 30, 2026) [evidence 2].\n- Total interest-bearing debt, calculated as short-term plus long-term debt: 40.294 billion USD (components share the same balance-sheet date).\n- Debt-to-equity ratio: 0.0911x (As of June 30, 2026; formula: Total Interest-bearing Debt / Shareholders' Equity).\n- Liabilities-to-assets ratio: 41.67% (As of June 30, 2026; formula: (Total Liabilities / Total Assets) × 100).",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Review contractual maturities and covenants; total liabilities are not treated as interest-bearing debt."
+      },
+      {
+        "finding_id": "619d5871-9be6-479b-9956-8b68a6084ab3",
+        "category": "deterministic_financial_analysis",
+        "claim": "Supported positive indicators were identified.",
+        "finding": "Supported positive indicators were identified.",
+        "dimension": "Financial strengths",
+        "summary": "Supported positive indicators were identified.",
+        "explanation": "Evidence-based strengths (screening indicators only):\n- Gross margin of 67.94% meets the 40% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Operating margin of 46.78% meets the 15% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Net margin of 40.31% meets the 10% general screening indicator for this margin; this is not an industry-adjusted rating.\n- Annual revenue grew by 17.79% in the comparable periods.\n- Free cash flow was positive at USD 66.987 billion.\n- Current ratio was 1.2303x, at or above the general 1.0x screening indicator.",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "These indicators support further diligence; they do not guarantee future performance."
+      },
+      {
+        "finding_id": "5b43d863-2ca4-418b-b391-5cc63e3b8626",
+        "category": "deterministic_financial_analysis",
+        "claim": "No configured adverse financial screen was triggered by the available period-compatible figures.",
+        "finding": "No configured adverse financial screen was triggered by the available period-compatible figures.",
+        "dimension": "Financial risks",
+        "summary": "No configured adverse financial screen was triggered by the available period-compatible figures.",
+        "explanation": "The reviewed indicators did not cross the documented screening cutoffs. This does not rule out risks in areas not present in the retrieved evidence and is not a solvency or investment-suitability conclusion.",
+        "risk_level": "LOW",
+        "evidence_status": "VERIFIED",
+        "evidence_references": [
+          2
+        ],
+        "source_ids": [
+          2
+        ],
+        "investor_impact": "Review risks outside the available statements, including concentration, debt maturities, and contingencies."
+      }
+    ],
+    "evidence_references": [
+      {
+        "evidence_id": 2,
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+        "source_title": "10-K",
+        "source_category": "company",
+        "verification_status": "VERIFIED",
+        "excerpt": "| Total revenue | | | 331,839 | | | | 281,724 | | | | 245,122 | | | rtfolio is diversified and consists primarily of investment-grade securities. We manage credit exposures relativ"
+      }
+    ],
+    "missing_information": [
+      "Financial metric unavailable for the selected period: operating_expenses.",
+      "Financial metric unavailable for the selected period: research_and_development_expenses.",
+      "Financial metric unavailable for the selected period: sales_and_marketing_expenses.",
+      "Financial metric unavailable for the selected period: general_and_administrative_expenses.",
+      "Financial metric unavailable for the selected period: ebitda.",
+      "Financial metric unavailable for the selected period: net_loss.",
+      "Financial metric unavailable for the selected period: total_debt.",
+      "Financial metric unavailable for the selected period: investing_cash_flow.",
+      "Financial metric unavailable for the selected period: financing_cash_flow.",
+      "Financial metric unavailable for the selected period: free_cash_flow.",
+      "Financial metric unavailable for the selected period: funding_raised.",
+      "Financial metric unavailable for the selected period: funding_round.",
+      "Financial metric unavailable for the selected period: funding_date.",
+      "Financial metric unavailable for the selected period: funding_stage.",
+      "Financial metric unavailable for the selected period: named_investors.",
+      "EBITDA margin (FY2026): Required financial input is missing: ebitda..",
+      "LLM interpretation was unavailable or did not pass validation; deterministic financial findings are retained."
+    ],
+    "overall_summary": "Deterministic financial assessment for 2026: Reported revenue: USD 331,839 million (FY2026) [evidence 2]. Annual revenue increased by 17.79% between the compared consecutive periods (FY2025); the engine accepted compatible annual actuals. Gross Profit: USD 225,465 million (FY2026) [evidence 2]. Operating Income: USD 155,237 million (FY2026) [evidence 2]. Net Income: USD $ 133,749 million (FY2026) [evidence 2]. Gross profit margin: 67.94% (FY2026; formula: (Gross Profit / Revenue) × 100). Operating Cash Flow: USD 182,935 million (FY2026) [evidence 2]. Capital Expenditure: USD ( 115,948) million (FY2026) [evidence 2]. Free cash flow: USD 66.987 billion (FY2026; formula: Reported Free Cash Flow; otherwise Operating Cash Flow - ABS(Capital Expenditure)). Operating cash flow margin: 55.13% (FY2026; formula: (Operating Cash Flow / Revenue) × 100). Cash And Cash Equivalents: USD $ 20,935 million (As of June 30, 2026) [evidence 2]. Short Term Investments: USD 55,908 million (As of June 30, 2026) [evidence 2]. Current Assets: USD 207,710 million (As of June 30, 2026) [evidence 2]. Current Liabilities: USD 168,825 million (As of June 30, 2026) [evidence 2].",
+    "llm_interpretation_status": "Unavailable: the single Gemini attempt timed out; deterministic findings were retained."
+  },
+  "llm_execution": {
+    "provider": "Google Gemini",
+    "generation_attempts": 1,
+    "provider_generation_calls": 1,
+    "retries_enabled": false,
+    "fallback_providers": 0,
+    "status": "PARTIAL",
+    "error_category": "provider_timeout",
+    "safe_error_description": "The Gemini generation request timed out. No retry or fallback was attempted."
+  },
+  "known_limitations": [
+    "No PDF retrieved; complete primary financial statements were obtained as official SEC HTML.",
+    "One decorative AVIF image was excluded as unsupported content.",
+    "Funding history was not established by these statements; absence of evidence is not evidence of no funding.",
+    "EBITDA was unavailable as a supported input; no value was imputed.",
+    "This assessment does not independently audit reported statements."
+  ],
+  "deterministic_thresholds": {
+    "strong_gross_margin_pct": "40",
+    "strong_operating_margin_pct": "15",
+    "strong_net_margin_pct": "10",
+    "weak_current_ratio": "1",
+    "low_cash_ratio": "0.2",
+    "high_debt_to_equity": "1",
+    "severe_debt_to_equity": "2",
+    "high_liabilities_to_assets_pct": "75",
+    "severe_liabilities_to_assets_pct": "90",
+    "severe_revenue_decline_pct": "-20"
+  },
+  "threshold_interpretation_note": "Thresholds are general screening indicators, not industry-adjusted investment judgments."
+}
