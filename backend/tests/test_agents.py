@@ -237,6 +237,62 @@ class MarketingAgentTests(AgentTestCase):
             if spec.name == dimension
         )
 
+    def test_competitor_profile_extracts_available_details(self):
+        evidence = self.add_evidence(
+            title="FlowTech competitor profile",
+            category="marketing",
+            text=(
+                "FlowTech offers workflow automation software. "
+                "FlowTech targets small businesses. "
+                "FlowTech pricing starts at $19 per month. "
+                "FlowTech is positioned as an affordable platform. "
+                "FlowTech's key advantage is its simple interface."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+
+        profiles = agent._build_competitor_profiles(
+            [{"name": "FlowTech"}],
+            [evidence],
+        )
+
+        self.assertEqual(len(profiles), 1)
+
+        profile = profiles[0]
+
+        self.assertIn("offers workflow automation", profile["Products and services"])
+        self.assertIn("small businesses", profile["Target customers"])
+        self.assertIn("$19 per month", profile["Pricing information"])
+        self.assertIn("affordable platform", profile["Market positioning"])
+        self.assertIn("key advantage", profile["Competitive advantages"])
+
+        self.assertEqual(len(profile["evidence"]), 1)
+        self.assertEqual(profile["evidence"][0]["evidence_id"], evidence.id)
+
+    def test_competitor_profile_marks_missing_details(self):
+        evidence = self.add_evidence(
+            title="FlowTech competitor mention",
+            category="marketing",
+            text="DemoCo competes with FlowTech in workflow automation.",
+        )
+
+        agent = MarketingAgent(self.db)
+
+        profiles = agent._build_competitor_profiles(
+            [{"name": "FlowTech"}],
+            [evidence],
+        )
+
+        profile = profiles[0]
+        missing = "Not available in retrieved evidence."
+
+        self.assertEqual(profile["Products and services"], missing)
+        self.assertEqual(profile["Target customers"], missing)
+        self.assertEqual(profile["Pricing information"], missing)
+        self.assertEqual(profile["Market positioning"], missing)
+        self.assertEqual(profile["Competitive advantages"], missing)
+
     def test_competitor_extraction_finds_single_named_competitor(self):
         evidence = self.add_evidence(
             title="Competitor research",
