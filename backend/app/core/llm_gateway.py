@@ -414,6 +414,22 @@ class LLMGateway:
         max_tokens: int,
         response_schema: Any,
     ):
+        # Groq requires the word "json" in the prompt when response_format is
+        # json_object. Give every provider the exact response schema so models
+        # do not improvise field names on structured calls.
+        if response_schema is not None:
+            schema = response_schema.model_json_schema()
+            schema_instruction = (
+                "Return a single valid JSON object that exactly matches this JSON Schema: "
+                + json.dumps(schema, separators=(",", ":"))
+            )
+            system_prompt = (
+                f"{system_prompt}\n{schema_instruction}"
+                if system_prompt
+                else schema_instruction
+            )
+            if "json" not in prompt.lower():
+                prompt = f"{prompt}\n\nReturn only a valid JSON object."
         # New interface
         if hasattr(provider, "generate") and callable(getattr(provider, "generate")):
             return await provider.generate(

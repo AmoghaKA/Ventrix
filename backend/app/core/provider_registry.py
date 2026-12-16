@@ -159,6 +159,27 @@ class BaseProvider:
         if status >= 500:
             return ProviderServiceError(f"{msg}: service unavailable", status_code=status, retryable=True)
         if status == 400:
+            # Some providers (notably Google Gemini) report invalid API keys as
+            # 400 INVALID_ARGUMENT. Treat credential/key failures as auth errors
+            # so the gateway can fall back to another configured provider.
+            lowered = body.lower()
+            auth_markers = (
+                "api key not valid",
+                "api_key_invalid",
+                "invalid api key",
+                "invalid_api_key",
+                "unauthenticated",
+                "authentication",
+                "permission denied",
+                "invalid credentials",
+            )
+            if any(marker in lowered for marker in auth_markers):
+                err = ProviderAuthenticationError(
+                    f"{msg}: authentication/permission error {body}".strip(),
+                    status_code=status,
+                )
+                self.mark_unavailable("invalid_credentials")
+                return err
             # Bad request may indicate invalid input; not blindly fallback-worthy unless transient.
             # We mark as non-retryable so gateway can surface it (gateway may still try next if appropriate).
             return ProviderError(f"{msg}: bad request {body}".strip(), status_code=status, retryable=False)
@@ -184,6 +205,16 @@ class GeminiProvider(BaseProvider):
         self.timeout_seconds = timeout_seconds or cfg.LLM_TIMEOUT_SECONDS
         self.priority = cfg.GEMINI_PRIORITY
         super().__init__(timeout_seconds=self.timeout_seconds)
+        # Only skip obviously unusable values before a network call. Google has
+        # issued additional key formats beyond the older AIza prefix, so the
+        # provider response is the source of truth for authorization failures.
+        if self.api_key.strip() and self._looks_obviously_invalid(self.api_key):
+            self.mark_unavailable("invalid_key_format")
+
+    @staticmethod
+    def _looks_obviously_invalid(api_key: str) -> bool:
+        key = (api_key or "").strip()
+        return len(key) < 20 or any(c.isspace() for c in key)
 
     async def generate(
         self,
