@@ -2,10 +2,13 @@
 
 import os
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from pydantic import BaseModel
 
+from app.core.config import Settings
 from app.core.llm_gateway import LLMGateway, LLMGatewayError
 from app.core.provider_registry import (
     BaseProvider,
@@ -38,9 +41,11 @@ class FakeProvider(BaseProvider):
         self._text = text
         self._error = error
         self.calls = 0
+        self.last_prompt = ""
 
     async def generate(self, prompt, *, system_prompt=None, temperature=0.7, max_tokens=2048, response_schema=None):
         self.calls += 1
+        self.last_prompt = prompt
         if self._error:
             raise self._error
         return ProviderResult(text=self._text, model=self.model, provider=self.name, usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15})
@@ -57,6 +62,15 @@ class LLMGatewayCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(res.success)
         self.assertEqual(res.provider, "Google Gemini")
         self.assertEqual(res.generated_text, '{"message":"ok"}')
+
+    async def test_schema_prompt_includes_json_instruction_for_groq(self):
+        provider = FakeProvider("Groq", "groq", priority=1)
+        gw = self.make_gateway([provider])
+
+        res = await gw.generate("Summarize the risks.", response_schema=SampleOutput)
+
+        self.assertIn("json", provider.last_prompt.lower())
+        self.assertEqual(res.parsed.message, "ok")
         self.assertEqual(res.parsed.message, "ok")
         self.assertFalse(res.fallback_used)
         self.assertIsNotNone(res.request_id)
@@ -121,6 +135,45 @@ class LLMGatewayCoreTests(unittest.IsolatedAsyncioTestCase):
         # Gemini should be marked unavailable after auth error.
         gemini_status = next(p for p in gw.provider_status() if p["name"] == "Google Gemini")
         self.assertFalse(gemini_status["available"])
+
+    async def test_gemini_http_400_invalid_key_is_authentication_error(self):
+        provider = GeminiProvider.__new__(GeminiProvider)
+        BaseProvider.__init__(provider, timeout_seconds=1.0)
+        provider.name = "Google Gemini"
+        response = SimpleNamespace(
+            status_code=400,
+            text=(
+                '{"error":{"message":"API key not valid. Please pass a valid API key.",'
+                '"status":"INVALID_ARGUMENT"}}'
+            ),
+            headers={},
+        )
+        exc = httpx.HTTPStatusError(
+            "400 Bad Request",
+            request=httpx.Request("POST", "https://example.invalid"),
+            response=httpx.Response(400),
+        )
+        exc.response = response
+
+        classified = provider._classify_http_error(exc)
+
+        self.assertIsInstance(classified, ProviderAuthenticationError)
+        self.assertFalse(provider.available)
+
+    async def test_obviously_malformed_gemini_key_is_skipped_without_network_call(self):
+        provider = GeminiProvider(
+            Settings(GEMINI_API_KEY="not a valid api key with spaces")
+        )
+
+        self.assertTrue(provider.configured)
+        self.assertFalse(provider.available)
+        self.assertEqual(provider.status()["last_error"], "invalid_key_format")
+
+        # Newer Google key formats may not start with AIza; let Google validate
+        # authorization rather than rejecting them locally.
+        for api_key in ("AIza" + "a" * 35, "AQ.A" + "b" * 49):
+            candidate = GeminiProvider(Settings(GEMINI_API_KEY=api_key))
+            self.assertTrue(candidate.available)
 
     async def test_rate_limit_handling_retries_then_fallback(self):
         gemini = FakeProvider("Google Gemini", "gemini", priority=1, error=ProviderRateLimitError("429", status_code=429))

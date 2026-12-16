@@ -69,6 +69,13 @@ function AgentTabsInner() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState<string | null>(null);
+  const [manualOutputs, setManualOutputs] = useState<
+    Record<string, Record<string, unknown>>
+  >({});
+
+  useEffect(() => {
+    setManualOutputs({});
+  }, [analysisId]);
 
   useEffect(() => {
     if (requestedAnalysisId) {
@@ -109,8 +116,10 @@ function AgentTabsInner() {
 
   const handleRun = async (key: string) => {
     setRunning(key);
+    setError(null);
     try {
-      await runAgent(analysisId, key);
+      const result = await runAgent(analysisId, key);
+      setManualOutputs((previous) => ({ ...previous, [key]: result }));
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Agent run failed");
@@ -120,7 +129,7 @@ function AgentTabsInner() {
   };
 
   const selected = agentMap.get(active);
-  const output = selected?.output ?? null;
+  const output = manualOutputs[active] ?? selected?.output ?? null;
   const findings = Array.isArray(output?.findings) ? output.findings : [];
 
   return (

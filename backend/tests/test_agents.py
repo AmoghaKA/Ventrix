@@ -515,6 +515,24 @@ class MarketingAgentTests(AgentTestCase):
 
         self.assertEqual(matches, [])
 
+    def test_matching_rejects_generic_product_terms_for_differentiation(self):
+        evidence = self.add_evidence(
+            title="Market overview",
+            category="marketing",
+            text=(
+                "The workflow automation industry is growing at a 12% CAGR. "
+                "Demand is strongest among mid-sized finance teams."
+            ),
+        )
+
+        agent = MarketingAgent(self.db)
+        matches = agent._match_dimension(
+            self.get_spec("Competitive differentiation"),
+            [evidence],
+        )
+
+        self.assertEqual(matches, [])
+
     def test_matching_accepts_complete_keyword(self):
         evidence = self.add_evidence(
             title="Enterprise customers",

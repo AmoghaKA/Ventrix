@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.agents.evidence_agent import DimensionSpec, EvidenceAgent
+from app.core.config import settings
 from app.agents.output import (
     AgentFinding,
     AgentOutput,
@@ -231,9 +232,20 @@ class FinancialAgent(EvidenceAgent):
         for name in _DIMENSIONS
     )
 
-    def __init__(self, db=None, gateway=None) -> None:
+    def __init__(
+        self,
+        db=None,
+        gateway=None,
+        *,
+        enable_llm: Optional[bool] = None,
+    ) -> None:
         super().__init__(db)
         self.gateway = gateway or llm_gateway
+        if enable_llm is None:
+            # Explicit test/caller gateways still exercise the LLM path; the
+            # production default is deterministic and fast.
+            enable_llm = gateway is not None or settings.FINANCIAL_LLM_ENABLED
+        self.enable_llm = bool(enable_llm)
 
     async def run(self, startup_id: int, context: Optional[Dict[str, Any]] = None) -> AgentOutput:
         try:
@@ -250,39 +262,46 @@ class FinancialAgent(EvidenceAgent):
                 )
             ]
             extraction, calculations, pipeline_error = self._extract_and_calculate(evidence)
-            prompt, allowed_ids, metric_provenance, calculation_provenance = self._build_prompt(
-                evidence, extraction, calculations
-            )
             llm_failure = None
             assessment = None
-            try:
-                response: LLMResponse = await self.gateway.generate(
-                    prompt=prompt,
-                    agent_name=self.name,
-                    response_schema=FinancialAssessmentResponse,
+            if self.enable_llm:
+                prompt, allowed_ids, metric_provenance, calculation_provenance = self._build_prompt(
+                    evidence, extraction, calculations
                 )
-                if response.provider == "Mock LLM":
-                    raise ValueError("Mock provider output is not an assessment")
-                assessment = response.parsed
-                if assessment is None:
-                    raise ValueError("LLM returned no validated financial assessment")
-                self._validate_references(
-                    assessment,
-                    allowed_ids,
-                    metric_provenance,
-                    calculation_provenance,
-                    evidence,
-                    set(extraction.missing_metrics),
-                    {item.calculation_key for item in calculations.unavailable},
-                    {item.calculation_key for item in calculations.ambiguous},
+                try:
+                    response: LLMResponse = await self.gateway.generate(
+                        prompt=prompt,
+                        agent_name=self.name,
+                        response_schema=FinancialAssessmentResponse,
+                        max_tokens=1200,
+                    )
+                    if response.provider == "Mock LLM":
+                        raise ValueError("Mock provider output is not an assessment")
+                    assessment = response.parsed
+                    if assessment is None:
+                        raise ValueError("LLM returned no validated financial assessment")
+                    self._validate_references(
+                        assessment,
+                        allowed_ids,
+                        metric_provenance,
+                        calculation_provenance,
+                        evidence,
+                        set(extraction.missing_metrics),
+                        {item.calculation_key for item in calculations.unavailable},
+                        {item.calculation_key for item in calculations.ambiguous},
+                    )
+                except Exception as exc:  # Provider or response errors must not stop analysis.
+                    self.logger.warning(
+                        "Financial assessment unavailable (error_type=%s)",
+                        type(exc).__name__,
+                    )
+                    llm_failure = "LLM interpretation was unavailable or did not pass validation."
+                    assessment = None
+            else:
+                llm_failure = (
+                    "LLM interpretation was unavailable (skipped for fast, "
+                    "deterministic reporting)."
                 )
-            except Exception as exc:  # Provider or response errors must not stop analysis.
-                self.logger.warning(
-                    "Financial assessment unavailable (error_type=%s)",
-                    type(exc).__name__,
-                )
-                llm_failure = "LLM interpretation was unavailable or did not pass validation."
-                assessment = None
 
             return self._assemble_output(
                 analysis_id,
@@ -493,7 +512,13 @@ class FinancialAgent(EvidenceAgent):
             "A dimension without relevant cited support must have risk_level UNKNOWN and empty references. "
             "Assess actual financial facts; distinguish reported figures from calculated ratios and forecasts. "
             "Return all eight dimensions exactly once, evidence-linked concerns, missing metric/calculation keys "
-            "from the supplied unavailable lists, and practical investor next steps.\n\n"
+            "from the supplied unavailable lists, and practical investor next steps. "
+            "The JSON object must use exactly these top-level keys: overall_summary, overall_risk, "
+            "investor_impact, key_financial_concerns, overall_supporting_evidence, missing_information, "
+            "recommended_investor_next_steps, dimensions. Each dimension must use keys: dimension, summary, "
+            "explanation, risk_level, evidence_ids, supporting_evidence, metric_keys, calculation_keys, "
+            "investor_impact. Supporting evidence entries use evidence_id and excerpt. Do not use name, "
+            "findings, missing_metrics, or references as keys.\n\n"
             f"Grounding data: {encoded}"
         )
         return prompt, allowed_ids, metric_provenance, calculation_provenance

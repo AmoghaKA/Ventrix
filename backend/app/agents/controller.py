@@ -826,23 +826,23 @@ class ControllerAgent(BaseAgent):
             f"Verification status: {verification.get('verification_status') if isinstance(verification, dict) else verification}\n\n"
             "Return only a valid JSON object with keys: summary, key_risks, missing_information, recommended_next_steps."
         )
-        for attempt in range(1, 4):
-            try:
-                result = await self.llm.generate(
-                    agent_name="Controller Agent",
-                    prompt=prompt,
-                    response_schema=ControllerAssessment,
-                )
-                if result.provider == "Mock LLM":
-                    raise ValueError("Mock provider output is not an assessment")
-                if result.parsed is not None:
-                    return result.parsed
-                logger.warning(
-                    "Controller LLM returned an unparseable response on attempt %s.",
-                    attempt,
-                )
-            except Exception as exc:  # noqa: BLE001
-                logger.warning("Controller LLM assessment failed on attempt %s: %s", attempt, exc)
+        # The gateway already retries and falls back across providers. Repeating
+        # the full provider chain here made every report wait through all
+        # providers several times, so use one call and fall back deterministically.
+        try:
+            result = await self.llm.generate(
+                agent_name="Controller Agent",
+                prompt=prompt,
+                response_schema=ControllerAssessment,
+                max_tokens=512,
+            )
+            if result.provider == "Mock LLM":
+                raise ValueError("Mock provider output is not an assessment")
+            if result.parsed is not None:
+                return result.parsed
+            logger.warning("Controller LLM returned an unparseable response.")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Controller LLM assessment failed: %s", exc)
 
         return self._fallback_assessment(
             analysis,

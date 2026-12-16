@@ -28,7 +28,8 @@ class MarketingAgent(EvidenceAgent):
             keywords=(
                 "industry", "sector", "market size", "market overview",
                 "market landscape", "ecosystem", "addressable market",
-                " tam ", " sam ",
+                " tam ", " sam ", "e-commerce", "ecommerce",
+                "online retail", "online shopping", "market share",
             ),
             risk_terms=(
                 "market decline", "market contraction",
@@ -40,13 +41,14 @@ class MarketingAgent(EvidenceAgent):
         DimensionSpec(
             name="Market trends",
             keywords=(
-                "trend", "demand", "adoption", "forecast", "cagr",
+                "trend", "trends", "demand", "adoption", "forecast", "cagr",
                 "emerging", "growth", "tailwind", "headwind",
                 "market shift", "industry trend", "consumer behaviour",
                 "customer behaviour", "technology adoption",
                 "digital transformation", "market opportunity",
                 "changing preferences", "demand forecast",
                 "industry growth", "market expansion", "future outlook",
+                "projected", "forecast", "quick commerce", "rising",
             ),
             risk_terms=(
                 "slowdown", "decline", "headwind", "saturation",
@@ -74,8 +76,9 @@ class MarketingAgent(EvidenceAgent):
         DimensionSpec(
             name="Competitor analysis",
             keywords=(
-                "competitor", "competition", "competitive", "rival",
-                "alternative", "market share", "incumbent",
+                "competitor", "competitors", "competition", "competitive",
+                "rival", "rivals", "alternative", "alternatives",
+                "market share", "incumbent",
                 "direct competitor", "indirect competitor",
                 "market leader", "market player", "substitute",
                 "versus", "pricing", "pricing model",
@@ -97,7 +100,8 @@ class MarketingAgent(EvidenceAgent):
             keywords=(
                 "positioning", "positioned", "positions",
                 "value proposition", "niche", "category leader",
-                "brand", "differentiated",
+                "brand", "differentiated", "market leader",
+                "market dominance",
             ),
             risk_terms=(
                 "undifferentiated", "commoditized", "weak positioning",
@@ -107,9 +111,10 @@ class MarketingAgent(EvidenceAgent):
         DimensionSpec(
             name="Competitive differentiation",
             keywords=(
-                "differentiation", "proprietary", "unique", "moat",
-                "competitive advantage", "integration", "workflow",
-                "replicable",
+                "differentiation", "differentiates", "differentiated",
+                "differentiator", "proprietary", "unique", "unique selling",
+                "moat", "competitive moat", "competitive advantage",
+                "technology advantage", "exclusive", "replicable",
             ),
             risk_terms=(
                 "no moat", "easily replicated",
@@ -120,12 +125,13 @@ class MarketingAgent(EvidenceAgent):
         DimensionSpec(
             name="Growth opportunities",
             keywords=(
-                "expansion", "opportunity", "new market",
+                "expansion", "opportunity", "opportunities", "new market",
                 "partnership", "channel", "international", "upsell",
                 "acquisition", "growth opportunity", "market penetration",
                 "new customer segment", "product expansion",
                 "strategic partnership", "distribution channel",
                 "geographic expansion", "cross-selling", "scaling",
+                "investing", "investment", "growth",
             ),
             risk_terms=(
                 "limited growth", "stagnant", "declining demand",
@@ -135,11 +141,12 @@ class MarketingAgent(EvidenceAgent):
         DimensionSpec(
             name="Market risks",
             keywords=(
-                "market risk", "threat", "regulatory", "dependence",
+                "market risk", "market risks", "threat", "regulatory", "dependence",
                 "concentration", "churn", "pricing pressure",
                 "saturation", "competition", "market uncertainty",
                 "economic downturn", "changing regulations",
                 "customer retention", "market volatility",
+                "competitor", "competitors", "rival", "dominance",
             ),
             risk_terms=(
                 "market risk", "regulatory", "customer concentration",
