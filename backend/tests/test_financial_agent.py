@@ -307,6 +307,23 @@ class FinancialAgentIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(output.risk_level, RiskLevel.UNKNOWN)
         self.assertTrue(all(item.risk_level == RiskLevel.UNKNOWN for item in output.findings))
 
+    def test_claim_cannot_reverse_relationships_in_a_cited_excerpt(self):
+        agent = FinancialAgent(gateway=StubGateway())
+        source = "Revenue fell while debt grew."
+
+        with self.assertRaisesRegex(ValueError, "reorders facts"):
+            agent._validate_claim_text(
+                "Revenue grew while debt fell.",
+                source,
+                supporting_sources=[source],
+            )
+
+        agent._validate_claim_text(
+            "Revenue fell while debt grew.",
+            source,
+            supporting_sources=[source],
+        )
+
     async def test_invalid_risk_level_is_rejected_by_response_schema(self):
         value = _assessment().model_dump(mode="python")
         value["dimensions"][0]["risk_level"] = "EXTREME"

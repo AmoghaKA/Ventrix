@@ -576,8 +576,13 @@ class FinancialAgent(EvidenceAgent):
         ).intersection(_CLAIM_TERMS)
         if overall_claim_terms and not assessment.overall_supporting_evidence:
             raise ValueError("overall claims require excerpts from their supporting findings")
-        self._validate_claim_text(assessment.overall_summary, overall_corpus)
-        self._validate_claim_text(assessment.investor_impact, overall_corpus)
+        overall_sources = [support.excerpt for support in assessment.overall_supporting_evidence]
+        self._validate_claim_text(
+            assessment.overall_summary, overall_corpus, supporting_sources=overall_sources
+        )
+        self._validate_claim_text(
+            assessment.investor_impact, overall_corpus, supporting_sources=overall_sources
+        )
         for step in assessment.recommended_investor_next_steps:
             if self._contains_numeric_claim(step):
                 raise ValueError("investor next step contains a numeric figure")
@@ -688,8 +693,14 @@ class FinancialAgent(EvidenceAgent):
         claim_corpus = " ".join(
             [support.excerpt for support in supports] + [metric_text, calculation_text]
         )
+        claim_sources = [support.excerpt for support in supports]
+        claim_sources.extend(metric.supporting_excerpt for metric in linked_metric_records)
+        claim_sources.extend(
+            f"{calculation.calculation_name} {calculation.calculation_key.value}"
+            for calculation in linked_calculations
+        )
         for claim in claims:
-            self._validate_claim_text(claim, claim_corpus)
+            self._validate_claim_text(claim, claim_corpus, supporting_sources=claim_sources)
         if risk_level is not None:
             if risk_level == RiskLevel.LOW and not self._has_unnegated_marker(claim_corpus, _STRENGTH_MARKERS):
                 raise ValueError("low risk is not supported by a financial strength indicator")
@@ -742,7 +753,12 @@ class FinancialAgent(EvidenceAgent):
         }
         return {equivalents.get(token, token) for token in tokens}
 
-    def _validate_claim_text(self, claim: str, supporting_text: str) -> None:
+    def _validate_claim_text(
+        self,
+        claim: str,
+        supporting_text: str,
+        supporting_sources: Optional[List[str]] = None,
+    ) -> None:
         if not claim:
             return
         if self._contains_numeric_claim(claim):
@@ -751,8 +767,46 @@ class FinancialAgent(EvidenceAgent):
         supporting_terms = self._claim_tokens(supporting_text)
         if not claim_terms.issubset(supporting_terms):
             raise ValueError("claim contains financial terms absent from its supporting evidence")
+        claim_sequence = self._claim_token_sequence(claim)
+        sources = supporting_sources or [supporting_text]
+        sources = list({self._normalize_quote(source): source for source in sources if source}.values())
+        sequences = [self._claim_token_sequence(source) for source in sources]
+        if claim_sequence and not (
+            any(self._is_ordered_subsequence(claim_sequence, source) for source in sequences)
+            or self._is_ordered_subsequence(claim_sequence, self._claim_token_sequence(" ".join(sources)))
+        ):
+            raise ValueError("claim reorders facts in its supporting evidence")
         if claim_terms and bool(_NEGATION.search(claim)) != bool(_NEGATION.search(supporting_text)):
             raise ValueError("claim polarity conflicts with its supporting evidence")
+
+    @classmethod
+    def _claim_token_sequence(cls, text: str) -> List[str]:
+        equivalents = {
+            "liabilities": "liability", "expenses": "expense", "profits": "profit",
+            "margins": "margin", "investors": "investor", "raised": "raise",
+            "funded": "fund", "funding": "fund", "declined": "decline",
+            "declining": "decline", "decreasing": "decrease", "decreased": "decrease",
+            "increased": "increase", "increasing": "increase", "grew": "grow",
+            "growing": "grow", "stronger": "strong", "weaker": "weak",
+            "profitability": "profit", "profitable": "profit", "improved": "improve",
+            "improving": "improve", "deteriorated": "deteriorate", "deteriorating": "deteriorate",
+            "risks": "risk", "strengths": "strength",
+        }
+        return [
+            equivalents.get(token, token)
+            for token in re.findall(r"[a-z]+", text.casefold())
+            if token not in _CLAIM_STOPWORDS
+        ]
+
+    @staticmethod
+    def _is_ordered_subsequence(claim: List[str], source: List[str]) -> bool:
+        source_index = 0
+        for token in claim:
+            try:
+                source_index = source.index(token, source_index) + 1
+            except ValueError:
+                return False
+        return True
 
     @staticmethod
     def _contains_numeric_claim(text: str) -> bool:

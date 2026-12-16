@@ -5,9 +5,12 @@ import time
 import unittest
 from unittest.mock import patch
 
+from tests.llm_test_safety import disable_external_llm
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+disable_external_llm()
 
 from app.agents.controller import WORKFLOW_STEPS
 from app.agents.financial import FinancialAgent
